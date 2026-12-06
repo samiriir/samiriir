@@ -16,6 +16,13 @@ let src = fs.readFileSync(path.join(dir, 'src.html'), 'utf8')
   .replace('%%STONE%%', uri('stone.webp'))
   .replace('%%HERO%%', PH.hero.uri);
 
+// symbol cards: photo + story per symbol, read by the page on first click
+const st = JSON.parse(fs.readFileSync(path.join(dir, 'img/sym/text.json'), 'utf8'));
+const sm = JSON.parse(fs.readFileSync(path.join(dir, 'img/sym/meta.json'), 'utf8'));
+const SY = {};
+for (const [k, v] of Object.entries(sm)) SY[k] = { u: uri('sym/' + v.f), w: v.w, h: v.h, id: v.id, d: st[k][0], c: st[k][1] };
+src = src.replace('<!--sym-->', () => '<script type="application/json" id="symdata">' + JSON.stringify(SY).split('<').join('\\u003c') + '</script>');
+
 const stage = src.replace('<!--main-->', '<script>window.__PH=' + JSON.stringify(PH) + '</script>');
 const tmp = path.join(require('os').tmpdir(), 'olymp-stage.html');
 fs.writeFileSync(tmp, stage);

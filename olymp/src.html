@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Двенадцать олимпийских богов: кто чем правил, какие мифы о них рассказывали, их родство, римские имена и места, где их почитали. С фотографиями античных статуй.">
+<title>Двенадцать на Олимпе</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* fonts load without blocking first paint; display=swap shows fallback text meanwhile */
+(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Forum&display=swap';document.head.appendChild(l)})()</script>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Forum&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{/* layout: night sky over a black-figure vase; ink-line sketches; each god tints the whole page via --bg and --ac */
+--ink:#120d0a;--cream:#f1e6d0;--gold:#d9aa4b;--mute:#a99d88;--bg:#120d0a;--ac:#d9aa4b;
+--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--serif:'Forum','Alegreya','Times New Roman',serif;--body:'Alegreya',Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--bg);color:var(--cream);font:400 19px/1.62 var(--body);transition:background-color 1.5s ease;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/></filter>
+<!-- stone: the old feTurbulence+feDiffuseLighting filter (baseFrequency .85, seed 7, light #e9dfc9) rendered once into a seamless tile -->
+<pattern id="stone" patternUnits="userSpaceOnUse" width="200" height="200"><image href="%%STONE%%" width="200" height="200"/></pattern>
+<filter id="emboss" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1.1" specularExponent="22" lighting-color="#fff4d6" result="sp"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="spc"/></feMerge></filter>
+</defs></svg>
+<canvas id="dust" aria-hidden="true"></canvas>
+<style>
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,header,footer{position:relative;z-index:1}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,48px);background:linear-gradient(var(--bg),transparent);transition:background .0s}
+.top .mark{display:inline-flex;align-items:center;min-height:44px;font:400 15px var(--body);letter-spacing:.32em;text-decoration:none;color:var(--cream)}
+.top #now{font:italic 400 17px var(--body);color:var(--ac);transition:color 1.2s;text-align:right;min-height:1.4em}
+.top #bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ac);transform:scaleX(0);transform-origin:0 50%;transition:background-color 1.2s}
+</style>
+
+<style>
+button,[role=button]{cursor:pointer;transition:transform .16s var(--ease),background-color .2s,color .2s,border-color .2s}
+button:active{transform:scale(.97)}
+a{text-underline-offset:.2em}
+.rail{opacity:0;pointer-events:none;transition:opacity .3s var(--ease);position:fixed;left:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);z-index:19;display:none;flex-direction:column;gap:2px}
+.rail.on{opacity:1;pointer-events:auto}.rail a{position:relative;display:grid;place-items:center;width:44px;height:30px;font:400 12px var(--serif);letter-spacing:.14em;color:var(--mute);text-decoration:none;transition:color .2s var(--ease),transform .2s var(--ease)}
+.rail a::before{content:"";position:absolute;left:4px;width:10px;height:1px;background:currentColor;transform-origin:0 50%;transform:scaleX(.5);transition:transform .25s var(--ease)}
+.rail a[aria-current=true]{color:var(--ac)}
+.rail a[aria-current=true]::before{transform:scaleX(1.6)}
+.rail a span{position:absolute;left:46px;white-space:nowrap;padding:4px 10px;background:#000b;border-radius:3px;font:400 15px var(--body);letter-spacing:0;color:var(--cream);opacity:0;transform:translateX(-4px);pointer-events:none;transition:opacity .15s var(--ease),transform .15s var(--ease)}
+.rail a:focus-visible span{opacity:1;transform:none}
+@media(hover:hover) and (pointer:fine){.rail a:hover{color:var(--cream)}.rail a:hover span{opacity:1;transform:none}.god .art .sk{transition:transform .35s var(--ease)}.god .art:hover .sk{transform:translateY(-3px)}.god li{transition:color 1.2s,transform .2s var(--ease)}.god li:hover{transform:translateY(-2px)}.top .mark{transition:letter-spacing .35s var(--ease)}.top .mark:hover{letter-spacing:.4em}}
+@media(min-width:1320px){.rail{display:flex}}
+.skip{position:fixed;left:12px;top:12px;z-index:30;padding:10px 16px;background:var(--cream);color:#120d0a;font:400 16px var(--body);transform:translateY(-200%)}.skip:focus{transform:none}
+@media(max-width:560px){body{font-size:18px}.top .mark{font-size:13px}.top #now{font-size:15px}}
+</style>
+<a class="skip" href="#gods">К богам</a>
+<style>
+/* god: a museum plate (photo toned in the god's colour) carries the section; the drawn emblem is its seal */
+.god{position:relative;padding:clamp(80px,15vh,170px) clamp(16px,4vw,48px);overflow:clip}
+.god .rn{position:absolute;z-index:2;left:18px;top:12px;font:400 clamp(2.4rem,3.6vw,3.4rem)/1 var(--serif);color:#f6efe0;text-shadow:0 2px 18px #0006;pointer-events:none}
+.god .in{position:relative;max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,100px);align-items:start}
+.god.flip .in{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.god.flip .art{order:2}
+.god .art{position:sticky;top:104px}
+.plate{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:2px;background:var(--ac);isolation:isolate;box-shadow:0 40px 80px -30px #000}
+.plate img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:luminosity;filter:contrast(1.1) brightness(.9);transform:scale(1.1)}
+.plate::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 50% 38%,transparent 48%,color-mix(in srgb,var(--sbg) 60%,transparent)),linear-gradient(transparent 62%,color-mix(in srgb,var(--sbg) 55%,transparent))}
+.seal{position:absolute;z-index:2;width:36%;right:-10%;bottom:-8%;filter:drop-shadow(0 18px 30px #000a)}
+.god.flip .seal{right:auto;left:-10%}
+.seal .sk .plq{fill:var(--sbg);fill-opacity:.96;stroke-opacity:.55}.seal .sk path{stroke-width:5.5}.seal .sk .echo path{stroke-width:3.6}
+.god .gr{font:italic 400 clamp(1.25rem,2vw,1.6rem) var(--body);color:var(--ac)}
+.god h2{font:400 clamp(3.6rem,8vw,7.2rem)/.92 var(--serif);margin:2px 0 16px;letter-spacing:-.015em;overflow-wrap:anywhere}
+.god .ep{font:italic 400 clamp(1.15rem,1.6vw,1.4rem)/1.35 var(--body);color:#e6dac2;margin-bottom:34px;max-width:32ch}
+.god dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px 20px;margin-bottom:36px;padding:18px 0;border-top:1px solid #f1e6d02e;border-bottom:1px solid #f1e6d02e}
+.god dt{font:italic 400 17px/1.62 var(--body);color:var(--mute)}
+.god dd{min-width:0}
+.god ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 .45em}
+.god li{color:var(--ac)}.god li+li::before{content:"·";margin-right:.45em;color:var(--mute)}
+.god .story p{max-width:58ch}.god .story p+p{margin-top:1em}
+.god .story p:first-child::first-letter{float:left;font:400 4.2em/.78 var(--serif);color:var(--ac);margin:.1em .12em 0 0}
+.god .ft{margin-top:36px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ac) 60%,transparent);max-width:54ch}
+.god .ft b{display:block;font:italic 400 18px var(--body);color:var(--ac);margin-bottom:4px}
+.js .rv{opacity:.2;transform:translateY(14px);transition:opacity .7s var(--ease),transform .8s var(--ease)}.js .rv.on{opacity:1;transform:none}
+@media(min-width:821px){.god .plate img{will-change:transform}}
+@media(max-width:820px){.god .in,.god.flip .in{grid-template-columns:1fr;gap:56px}.god.flip .art{order:0}.god .art{position:relative;top:0;width:min(100%,420px);margin:0 auto}.seal,.god.flip .seal{width:34%;right:-3%;left:auto;bottom:-9%}.god dl{grid-template-columns:6.5em minmax(0,1fr)}}
+.sk{display:block;width:100%;height:auto;overflow:visible}.sk .plq{fill:var(--ac);fill-opacity:.09;stroke:var(--ac);stroke-opacity:.28;stroke-width:1.2;transition:stroke .0s}.sk .tex{mix-blend-mode:soft-light;opacity:.22;pointer-events:none}.sk path{fill:none;stroke:#f1e6d0;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.sk .echo path{stroke:var(--ac);stroke-width:1.6;opacity:.55;transition:stroke 1.2s}.sk path.f{fill:var(--ac);fill-opacity:.18;transition:fill 1.2s}
+.beyond .bart{position:relative;min-width:0}.beyond .seal{width:42%;right:-12%;bottom:-10%}.beyond .plate{aspect-ratio:4/5}
+html:not(.js) #chips{display:none}
+</style>
+<style>
+/* refinement layer: sentence-case italic labels instead of tracked capitals, solid header, tabbed kinship, dotted leaders */
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid #f1e6d012;padding-block:10px}
+.hero .eyebrow,.in .kick{font:italic 400 clamp(1.1rem,1.5vw,1.3rem) var(--body);letter-spacing:0;text-transform:none}
+.hero p.hint{font:italic 400 17px var(--body);letter-spacing:0;text-transform:none}
+.hero{min-height:100svh;display:grid;align-items:center}.hero .in{width:100%}
+.hero .bust img{opacity:.3}
+.kin .panel dl dt,body footer a.up{font:italic 400 17px var(--body);letter-spacing:0;text-transform:none}
+.kin .in .chips{gap:0 4px;border-bottom:1px solid #f1e6d026}
+.kin .chips button{position:relative;border:0;background:none;padding:10px 12px;min-height:44px;color:var(--mute);font:400 17px var(--serif);letter-spacing:.02em}
+.kin .chips button::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--ac);transform:scaleX(0);transition:transform .25s var(--ease)}
+.kin .chips button:hover{color:var(--cream)}
+.kin .chips button[aria-pressed=true]{background:none;color:var(--cream)}.kin .chips button[aria-pressed=true]::after{transform:none}
+@media(max-width:900px){.kin .in .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.kin .chips::-webkit-scrollbar{display:none}.kin .chips button{flex:none}}
+.names .tbl .row{grid-template-columns:auto minmax(12px,1fr) auto;gap:8px}
+.names .tbl .row .ar{font-size:0;align-self:end;margin-bottom:.5em;border-bottom:1px dotted #f1e6d04d}
+.names .tbl .row span{font-style:normal}
+.realms small,.beyond h3 i,.places h3 i,.kin .panel h3 i{letter-spacing:0}
+@media(max-width:860px){.hero .bust img{opacity:.22}}
+</style>
+<nav class="rail" id="rail" aria-label="Двенадцать богов"></nav>
+<header class="top"><a class="mark" href="#top">ΟΛΥΜΠΟΣ</a><span id="now"></span><i id="bar"></i></header>
+<main>
+<section id="top" class="hero" data-world data-bg="#120d0a" data-ac="#d9aa4b" data-name="Начало">
+<div class="bust"><img src="%%HERO%%" alt="" width="525" height="700" decoding="async" fetchpriority="high"></div>
+<style>
+.hero{position:relative;isolation:isolate;padding:clamp(88px,14vh,150px) clamp(16px,4vw,48px) clamp(40px,8vh,90px)}
+.bust{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bust img{position:absolute;left:max(0px,calc(50% - 700px));top:50%;height:min(118%,900px);width:auto;transform:translate(-8%,-50%);opacity:.2;filter:grayscale(1) contrast(1.15);-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent)}
+@media(max-width:860px){.bust img{left:50%;top:0;height:auto;width:min(110%,560px);transform:translate(-50%,0);opacity:.16}}
+.hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,56px);align-items:center}
+.eyebrow{font:400 14px var(--serif);letter-spacing:.34em;text-transform:uppercase;color:var(--ac);margin-bottom:22px;transition:color 1.2s}
+.hero h1{font:400 clamp(3.4rem,9.4vw,8.6rem)/.92 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.hero h1 em{display:block;font-style:normal;color:#c8642f}
+.hero h1 span{display:inline-block;animation:up 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes up{from{opacity:.15;transform:translateY(.35em)}}
+.hero p.lead{max-width:34ch;margin-top:30px;font-size:clamp(1.1rem,1.5vw,1.3rem);color:#ddd0b8}
+.hero .hint{margin-top:34px;font:400 13px var(--serif);letter-spacing:.28em;color:var(--mute);text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.hero .hint i{display:block;width:54px;height:1px;background:var(--mute);transform-origin:0 50%;animation:ln 2.4s ease-in-out infinite}
+@keyframes ln{0%,100%{transform:scaleX(.25)}50%{transform:scaleX(1)}}
+.ring{width:100%;height:auto;overflow:visible}
+.ring .orbit{fill:none;stroke:#d9aa4b;stroke-opacity:.22;stroke-width:1}
+.ring .link{fill:none;stroke:#d9aa4b;stroke-opacity:.8;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 5s .6s cubic-bezier(.4,0,.2,1) backwards}
+@keyframes draw{from{stroke-dashoffset:1}}
+.ring a{cursor:pointer;text-decoration:none}
+.ring .st{fill:#f1e6d0;transform-box:fill-box;transform-origin:center;animation:tw 4s ease-in-out infinite}
+.ring .halo{fill:#d9aa4b;opacity:0;transition:opacity .4s,r .4s}
+.ring a:hover .halo,.ring a:focus-visible .halo{opacity:.28}
+.ring text{font:400 17px var(--serif);fill:#e8dcc4;letter-spacing:.04em;transition:fill .3s}
+.ring a:hover text,.ring a:focus-visible text{fill:#ffd37a}
+.ring .num{font:400 120px var(--serif);fill:#c8642f;opacity:.9;letter-spacing:0}
+.ring .cap{font:italic 400 17px var(--body);fill:#a99d88;letter-spacing:.02em}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.55}}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}.ring{max-width:520px;margin:10px auto 0}}
+/* phone: ring fills the width minus a 44px gutter for the side labels; labels scaled up because the viewBox shrinks */
+@media(max-width:560px){.ring{max-width:none;width:calc(100% - 88px);margin:30px 44px 20px}.ring .halo{r:36px}.ring text{font-size:32px}.ring .cap{font-size:27px}}
+</style>
+<div class="in">
+<div>
+<p class="eyebrow">Мифология Древней Греции</p>
+<h1 id="h1">Двенадцать <em>на Олимпе</em></h1>
+<p class="lead">Короткий путь по тронам: кто эти боги, чем правили, какие истории о них рассказывали и что от них осталось. Нажми на звезду или листай вниз.</p>
+<p class="hint"><i></i>Листай</p>
+</div>
+<svg class="ring" id="ring" viewBox="-90 -30 700 580" role="group" aria-label="Двенадцать олимпийцев, расположенных по кругу"></svg>
+</div>
+</section>
+
+<section id="intro" class="intro" data-world data-bg="#17120f" data-ac="#d9aa4b" data-name="До богов">
+<style>
+.intro{padding:clamp(70px,12vh,140px) clamp(16px,4vw,48px)}
+.intro .in{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,5vw,90px)}
+.kick{font:400 14px var(--serif);letter-spacing:.3em;color:var(--ac);text-transform:uppercase;transition:color 1.2s}
+.intro h2,.sec h2{font:400 clamp(2.2rem,4.6vw,4rem)/1.04 var(--serif);text-wrap:balance;margin-top:14px}
+.intro .tx p+p{margin-top:1.05em}
+.intro .tx p{max-width:62ch}
+.realms{grid-column:1/-1;display:grid;grid-template-columns:1.1fr 1fr 1.1fr;border:1px solid #d9aa4b55;margin-top:clamp(20px,4vh,40px)}
+.realms div{padding:26px clamp(14px,2vw,28px) 24px;position:relative;min-width:0}
+.realms div+div{border-left:1px solid #d9aa4b55}
+.realms b{display:block;font:400 clamp(1.4rem,2.6vw,2.1rem) var(--serif)}
+.realms span{display:block;color:var(--mute);margin-top:4px;font-size:17px}
+.realms small{display:block;font:italic 400 17px var(--body);color:var(--ac);margin-bottom:10px;transition:color 1.2s}
+.realms div:nth-child(1){background:linear-gradient(#2a3860 0,transparent 100%)}
+.realms div:nth-child(2){background:linear-gradient(#0e4a56 0,transparent 100%)}
+.realms div:nth-child(3){background:linear-gradient(#25202e 0,transparent 100%)}
+.common{grid-column:1/-1;text-align:center;color:var(--mute);font-style:italic;margin-top:-18px}
+@media(max-width:760px){.intro .in{grid-template-columns:1fr}.realms{grid-template-columns:1fr}.realms div+div{border-left:0;border-top:1px solid #d9aa4b55}}
+</style>
+<div class="in">
+<div><p class="kick">Глава первая</p><h2>Власть не досталась им даром</h2></div>
+<div class="tx">
+<p>Сначала был Хаос, зияющая пустота. Из него возникла Гея, Земля, и родила Урана, Небо. Их дети, титаны, правили миром, пока Уран не пал от руки собственного сына Кроноса.</p>
+<p>Кроносу предсказали, что и его свергнет ребёнок, поэтому он проглатывал новорождённых. Рея спрятала младшего, Зевса, на Крите, а мужу подала завёрнутый в пелёнки камень. Возмужав, Зевс заставил отца вернуть братьев и сестёр. Десять лет шла война с титанами, Титаномахия. Олимпийцы победили.</p>
+<p>Мир поделили жребием.</p>
+</div>
+<div class="realms">
+<div><small>Ζεύς</small><b>Небо</b><span>достаётся Зевсу</span></div>
+<div><small>Ποσειδών</small><b>Море</b><span>достаётся Посейдону</span></div>
+<div><small>Άδης</small><b>Подземное царство</b><span>достаётся Аиду</span></div>
+</div>
+<p class="common">Земля и гора Олимп остались общими.</p>
+</div>
+</section>
+
+<div id="gods"></div>
+
+<section id="beyond" class="sec beyond" data-world data-bg="#0d0d16" data-ac="#a79bd8" data-name="Вне двенадцати" style="--ac:#a79bd8;--sbg:#0d0d16">
+<style>
+.sec{padding:clamp(70px,12vh,140px) clamp(16px,4vw,48px)}
+.sec .in{max-width:1100px;margin:auto}
+.beyond .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,70px);margin-top:44px}
+.beyond figure{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:center;min-width:0}
+.beyond figure svg{width:100%;height:auto}
+.beyond h3{font:400 clamp(1.9rem,3.2vw,2.8rem)/1 var(--serif)}
+.beyond h3 i{display:block;font:italic 400 18px var(--body);color:var(--ac);margin-bottom:6px;transition:color 1.2s}
+.beyond p{margin-top:12px;color:#d9ccb4}
+.beyond .lead{max-width:60ch;margin-top:18px;color:#d9ccb4}
+@media(max-width:820px){.beyond .pair{grid-template-columns:1fr}}
+@media(max-width:480px){.beyond figure{grid-template-columns:1fr}.beyond .bart{max-width:220px}}
+</style>
+<div class="in">
+<p class="kick">Двое, которых не посчитали</p>
+<h2>За пределами двенадцати</h2>
+<p class="lead">Список олимпийцев у греков не был жёстким. Двух самых известных богов в него обычно не включали.</p>
+<div class="pair" id="pair"></div>
+</div>
+</section>
+
+<section id="kin" class="sec kin" data-world data-bg="#161210" data-ac="#d9aa4b" data-name="Родство">
+<style>
+.kin .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.kin button{font:400 16px var(--serif);letter-spacing:.04em;color:var(--cream);background:none;border:1px solid #f1e6d033;padding:9px 16px;cursor:pointer;transition:border-color .3s,color .3s,background-color .3s}
+.kin button:hover{border-color:var(--ac);color:var(--ac)}
+.kin button[aria-pressed=true]{background:var(--ac);color:#161210;border-color:var(--ac)}
+.kin .panel{margin-top:28px;border-top:1px solid #d9aa4b55;padding-top:26px;display:grid;grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,40px);min-height:150px}
+.kin .panel h3{font:400 clamp(2rem,4vw,3.2rem)/1 var(--serif)}
+.kin .panel h3 i{display:block;font:italic 400 18px var(--body);color:var(--ac);margin-bottom:6px;transition:color 1.2s}
+.kin .panel dt{font:400 13px var(--serif);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.kin .panel dd{margin-top:6px}
+@media(max-width:860px){.kin .panel{grid-template-columns:1fr 1fr}.kin .panel>div:first-child{grid-column:1/-1}}
+</style>
+<div class="in">
+<p class="kick">Кто кому кем приходится</p>
+<h2>Одна большая семья</h2>
+<div class="chips" id="chips" role="group" aria-label="Выбери бога"></div>
+<div class="panel" id="panel" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="names" class="sec names" data-world data-bg="#111517" data-ac="#d9aa4b" data-name="Имена">
+<style>
+.names .tbl{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(18px,4vw,60px)}
+.names .row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid #f1e6d022}
+.names .row b{font:400 21px var(--serif)}
+.names .row span{color:var(--mute);font-style:italic}
+.names .row i{font-style:normal;text-align:right;color:var(--ac);transition:color 1.2s}
+.names .row .ar{color:var(--mute);font-size:14px}
+.words{margin-top:clamp(50px,9vh,90px)}
+.words .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:30px}
+.words article{border-top:1px solid #d9aa4b66;padding-top:16px}
+.words h3{font:400 clamp(1.7rem,3vw,2.4rem)/1.05 var(--serif)}
+.words p{color:#d0c3ab;margin-top:6px}
+@media(max-width:900px){.names .tbl{grid-template-columns:1fr 1fr}.words .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.names .tbl,.words .grid{grid-template-columns:1fr}}
+</style>
+<div class="in">
+<p class="kick">Греки и римляне</p>
+<h2>Одни и те же боги под разными именами</h2>
+<p style="max-width:60ch;margin-top:16px;color:#d9ccb4">Римляне переняли греческий пантеон и дали богам свои имена. Поэтому планеты называют по-римски, а мифы рассказывают по-гречески.</p>
+<div class="tbl" id="tbl"></div>
+<div class="words">
+<p class="kick">Живые слова</p>
+<h2>Что мы говорим до сих пор</h2>
+<div class="grid">
+<article><h3>Паника</h3><p>От бога Пана. Люди, услышав в лесу его внезапный крик, бросались бежать без оглядки.</p></article>
+<article><h3>Музей, музыка</h3><p>От Муз, девяти богинь искусств. Мусейон был святилищем Муз.</p></article>
+<article><h3>Морфин</h3><p>От Морфея, бога сновидений. Вещество назвали за то, что оно погружает в сон.</p></article>
+<article><h3>Гигиена</h3><p>От Гигиеи, дочери Асклепия и богини здоровья.</p></article>
+<article><h3>Океан</h3><p>Океан был титаном и рекой, которая, по представлениям греков, омывала землю.</p></article>
+<article><h3>Атлас</h3><p>Титан Атлас держал небесный свод. Сборник карт назвали его именем, потому что на обложке старых изданий изображали Атласа.</p></article>
+</div>
+</div>
+</div>
+</section>
+
+<section id="places" class="sec places" data-world data-bg="#0f1619" data-ac="#d9aa4b" data-name="Места">
+<style>
+.places .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,60px) clamp(20px,4vw,60px);margin-top:44px}
+.places article{min-width:0}
+.places svg{width:100%;height:auto;display:block;border-bottom:1px solid #d9aa4b55;padding-bottom:10px}
+.places h3{font:400 clamp(1.7rem,3vw,2.4rem)/1.05 var(--serif);margin-top:18px}
+.places h3 i{display:block;font:italic 400 17px var(--body);color:var(--ac);margin-bottom:4px;transition:color 1.2s}
+.places p{margin-top:8px;color:#d0c3ab;max-width:52ch}
+@media(max-width:760px){.places .grid{grid-template-columns:1fr}}
+</style>
+<div class="in">
+<p class="kick">Где всё это было</p>
+<h2>Места, где боги жили на самом деле</h2>
+<div class="grid" id="placeGrid"></div>
+</div>
+</section>
+</main>
+<footer>
+<style>
+footer{padding:clamp(60px,10vh,110px) clamp(16px,4vw,48px) 60px;text-align:center}
+footer h2{font:400 clamp(2rem,4.6vw,3.8rem)/1.05 var(--serif);max-width:20ch;margin:0 auto;text-wrap:balance}
+footer p{max-width:54ch;margin:22px auto 0;color:#d0c3ab}
+footer a.up{display:inline-block;margin-top:34px;font:400 14px var(--serif);letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--ac);border-bottom:1px solid var(--ac);padding-bottom:6px;transition:color 1.2s,border-color 1.2s}
+footer small{display:block;margin-top:60px;color:var(--mute);font-size:15px}
+footer small.cred{margin-top:10px}
+footer .src{max-width:760px;margin:14px auto 0;text-align:left;color:var(--mute);font-size:15px}
+footer .src summary{cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;list-style:none;text-decoration:underline;text-underline-offset:.2em}
+footer .src summary::-webkit-details-marker{display:none}
+footer .src ul{margin:8px 0 0;padding-left:1.2em}footer .src li+li{margin-top:4px}
+.meander{height:24px;margin:0 auto 40px;max-width:520px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23d9aa4b' stroke-width='1.6'%3E%3Cpath d='M0 22H3V3H21V19H9V11H15V14M21 19V22H24'/%3E%3C/svg%3E") repeat-x;opacity:.7}
+</style>
+<div class="meander" aria-hidden="true"></div>
+<h2>Храмы опустели, имена остались</h2>
+<p>Они живут в названиях планет, слов и спортивных игр. Олимпийские игры берут начало от празднеств в честь Зевса, а традиционной датой первых считают 776 год до н. э.</p>
+<a class="up" href="#top">Наверх, к тронам</a>
+<small>По Гомеру, Гесиоду и общегреческой традиции. Версии мифов различаются, где это важно, сказано в тексте. Рисунки созданы для этой страницы.</small>
+<small class="cred">Фотографии: The Metropolitan Museum of Art, Нью-Йорк, Open Access, CC0 (общественное достояние).</small>
+<details class="src"><summary>Источники фотографий</summary><ul><li><a href="https://www.metmuseum.org/art/collection/search/252511">Зевс (голова, hero)</a>: Мраморная голова бога, вероятно Зевса. III–II век до н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/251078">Зевс</a>: Бронзовая статуэтка: Зевс или Посейдон замахивается для броска. Начало V века до н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/207645">Гера</a>: Юнона с павлином. Бронза, Италия, конец XVI века.</li><li><a href="https://www.metmuseum.org/art/collection/search/247973">Посейдон</a>: Бронзовая статуэтка Нептуна, римского Посейдона. Начало I века н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/206783">Деметра</a>: Церера, римская Деметра. Бронза, конец XVI — начало XVII века.</li><li><a href="https://www.metmuseum.org/art/collection/search/254648">Афина</a>: Афина выпускает свою сову. Бронзовая статуэтка, около 460 года до н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/255694">Аполлон</a>: Мраморная голова Аполлона с фрагментом руки. I–II век н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/242289">Артемида</a>: Артемида с колчаном и оленёнком. Известняк, Кипр, III–I век до н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/246430">Арес</a>: Бронзовая статуэтка воина в шлеме, возможно Ареса. V век до н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/254697">Афродита</a>: Мраморная статуя Афродиты. I–II век н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/206781">Гефест</a>: Вулкан, римский Гефест. Бронза, конец XVI века.</li><li><a href="https://www.metmuseum.org/art/collection/search/254925">Гермес</a>: Мраморная статуя Гермеса. I–II век н. э.</li><li><a href="https://www.metmuseum.org/art/collection/search/286681">Гестия</a>: Храм Весты в Риме, римской Гестии. Фотография 1850-х годов.</li><li><a href="https://www.metmuseum.org/art/collection/search/206757">Аид</a>: Плутон, римский Аид, с трёхглавым Цербером. Бронза, начало XVII века.</li><li><a href="https://www.metmuseum.org/art/collection/search/246990">Дионис</a>: Дионис верхом на пантере. Мрамор, I–III век н. э.</li></ul></details>
+</footer>
+
+<style>
+/* symbol cards: each symbol in a god's list opens a museum photo with a short story */
+.sy{font:inherit;color:inherit;background:none;border:0;padding:10px 0;margin:-10px 0;text-align:left;cursor:text}
+.js .sy{cursor:pointer;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-decoration-thickness:1px;text-underline-offset:.3em}
+.js .sy:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.js .sy{transition:text-decoration-color .2s}.js .sy:hover{text-decoration-style:solid;text-decoration-color:currentColor}}
+html:has(#sd[open]){overflow:hidden}
+#sd{border:0;padding:0;margin:auto;width:min(92vw,900px);max-height:min(90svh,680px);background:var(--sbg,#120d0a);color:var(--cream);border-radius:4px;box-shadow:0 40px 120px -20px #000,0 0 0 1px #f1e6d01a;overflow:hidden}
+#sd::backdrop{background:#050403b3}
+#sd .w{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);max-height:inherit}
+#sd figure{margin:0;background:#e8e3d9;display:grid;place-items:center;padding:clamp(20px,3vw,40px);min-height:0}
+#sd figure img{display:block;max-width:100%;max-height:min(62svh,560px);width:auto;height:auto;object-fit:contain}
+#sd .t{position:relative;padding:clamp(26px,4vw,48px) clamp(22px,3.4vw,44px) clamp(20px,3vw,32px);overflow:auto;display:flex;flex-direction:column;min-height:0}
+#sd .k{font:italic 400 19px var(--body);color:var(--ac);margin:0 0 4px}
+#sd h3{font:400 clamp(2.4rem,4.4vw,3.6rem)/1 var(--serif);margin:0 0 18px;letter-spacing:-.01em}
+#sd .d{margin:0;font-size:18px;line-height:1.62;max-width:40ch}
+#sd .c{margin:22px 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ac) 45%,transparent);color:var(--mute);font-size:15px;line-height:1.5}
+#sd .c a{color:inherit;text-underline-offset:.2em}
+#sd .nv{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:22px}
+#sd .nv span{font:italic 400 16px var(--body);color:var(--mute);min-width:4.5em;text-align:center}
+#sd button{font:inherit;color:var(--cream);background:none;border:1px solid #f1e6d033;border-radius:50%;width:44px;height:44px;cursor:pointer;display:grid;place-items:center;font-size:20px;line-height:1}
+#sd .x{position:absolute;z-index:2;top:12px;right:12px;border-color:transparent;font-size:26px}
+@media(hover:hover) and (pointer:fine){#sd button{transition:border-color .2s,background-color .2s}#sd button:hover{border-color:var(--ac);background:#f1e6d00d}}
+#sd[open]{animation:sdIn .32s var(--ease)}#sd[open]::backdrop{animation:sdBg .32s ease}
+@keyframes sdIn{from{opacity:0;transform:translateY(14px) scale(.985)}}@keyframes sdBg{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#sd[open],#sd[open]::backdrop{animation:none}}
+@media(max-width:720px){#sd{width:100vw;max-width:100vw;max-height:100svh;height:100svh;border-radius:0}#sd .w{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:100%}#sd figure{padding:20px}#sd figure img{max-height:34svh}#sd .t{padding:22px 20px 18px}#sd .x{background:#0000004d;color:#fff}}
+</style>
+<dialog id="sd" aria-labelledby="sd-h"><button type="button" class="x" aria-label="Закрыть">×</button><div class="w"><figure id="sd-f"></figure><div class="t"><p class="k" id="sd-k"></p><h3 id="sd-h"></h3><p class="d" id="sd-d"></p><p class="c" id="sd-c"></p><div class="nv"><button type="button" class="pv" aria-label="Предыдущий символ">←</button><span id="sd-n" aria-live="polite"></span><button type="button" class="nx" aria-label="Следующий символ">→</button></div></div></div></dialog>
+<!--sym-->
+<!--main-->
+<script>
+(function(){
+'use strict';
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+
+/* ---------- sketch helpers ---------- */
+var PI=Math.PI,C=Math.cos,S=Math.sin;
+function dot(x,y,r){r=r||3;return 'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0'}
+function circ(x,y,r){return dot(x,y,r)}
+function rays(cx,cy,r1,r2,n,off){var d='';off=off||0;for(var i=0;i<n;i++){var a=off+i*2*PI/n;d+='M'+(cx+r1*C(a)).toFixed(1)+' '+(cy+r1*S(a)).toFixed(1)+'L'+(cx+r2*C(a)).toFixed(1)+' '+(cy+r2*S(a)).toFixed(1)}return d}
+function leaf(x,y,a,L,w){var ex=x+L*C(a),ey=y+L*S(a),px=-S(a),py=C(a),mx=x+L*.5*C(a),my=y+L*.5*S(a);
+ return 'M'+x.toFixed(1)+' '+y.toFixed(1)+'Q'+(mx+px*w).toFixed(1)+' '+(my+py*w).toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'Q'+(mx-px*w).toFixed(1)+' '+(my-py*w).toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1)}
+function ear(bx,by,ang,L,n){var dx=S(ang),dy=-C(ang),ex=bx+dx*L,ey=by+dy*L,d='M'+bx+' '+by+'L'+ex.toFixed(1)+' '+ey.toFixed(1);
+ for(var i=0;i<n;i++){var t=.38+.62*i/(n-1),px=bx+dx*L*t,py=by+dy*L*t,a=Math.atan2(dy,dx);d+=leaf(px,py,a-.75,30,8)+leaf(px,py,a+.75,30,8)}
+ return d+leaf(ex,ey,Math.atan2(dy,dx),30,8)}
+function fan(cx,cy,r,a0,a1,n){var A=a0*PI/180,B=a1*PI/180,p0=[cx+r*C(A),cy+r*S(A)],p1=[cx+r*C(B),cy+r*S(B)];
+ var d='M'+cx+' '+cy+'L'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'Z';
+ for(var i=1;i<n;i++){var a=A+(B-A)*i/n;d+='M'+cx+' '+cy+'L'+(cx+r*C(a)).toFixed(1)+' '+(cy+r*S(a)).toFixed(1)}
+ var r2=r*.72;d+='M'+(cx+r2*C(A)).toFixed(1)+' '+(cy+r2*S(A)).toFixed(1)+'A'+r2+' '+r2+' 0 0 1 '+(cx+r2*C(B)).toFixed(1)+' '+(cy+r2*S(B)).toFixed(1);return d}
+function cols(x0,x1,n,top,bot){var d='';for(var i=0;i<n;i++){var x=n>1?x0+(x1-x0)*i/(n-1):x0;d+='M'+(x-9)+' '+top+'h18M'+(x-6)+' '+top+'L'+(x-7)+' '+bot+'M'+(x+6)+' '+top+'L'+(x+7)+' '+bot+'M'+(x-10)+' '+bot+'h20M'+x+' '+(top+6)+'V'+(bot-4)}return d}
+
+/* '#' = softly filled shape, '~' = also mirrored around x=200 */
+var EM={
+zeus:['#M246 28L148 206H206L158 374L276 168H216L290 28Z','M238 56L176 196H224L200 290','M22 156C4 156 4 130 28 130C32 106 66 98 82 114C94 94 126 98 134 120C160 114 170 154 144 156Z','M90 240l-38-10M110 292l-34 22M332 232l40 8M322 304l34 24M304 62l30-24M344 122l36 0',dot(340,330),dot(70,60),dot(360,190)],
+hera:['M200 30C160 30 140 80 140 120C140 160 165 190 200 190C235 190 260 160 260 120C260 80 240 30 200 30Z','M200 66C180 70 170 95 170 120C170 145 183 160 200 160C217 160 230 145 230 120C230 95 220 70 200 66Z','#M200 100C190 104 186 118 188 130C190 142 196 146 200 146C204 146 210 142 212 130C214 118 210 104 200 100Z','M200 190V226',rays(200,112,72,98,22,.1),'M80 340Q200 366 320 340','M80 340L100 262L150 306L200 236L250 306L300 262L320 340','M108 324Q200 348 292 324',circ(100,254,7),circ(200,228,8),circ(300,254,7)],
+poseidon:['M110 80C110 150 130 190 200 190C270 190 290 150 290 80','M200 40V362','M200 40l-17 36M200 40l17 36','M110 80l-17 36M110 80l17 36','M290 80l-17 36M290 80l17 36','M30 300q35-34 70 0t70 0t70 0t70 0t70 0','M0 342q35-34 70 0t70 0t70 0t70 0t70 0t70 0','M150 250q10-12 20 0M240 262q10-12 20 0',dot(60,60),dot(340,50)],
+demeter:[ear(200,382,0,236,8),ear(192,382,-.42,200,7),ear(208,382,.42,200,7),'#M148 334Q200 306 252 334Q200 362 148 334Z',circ(80,330,10),circ(330,300,8)],
+athena:['M130 200C120 280 140 340 200 350C260 340 280 280 270 200','M135 130C135 90 165 70 200 70C235 70 265 90 265 130','M135 130L130 200M265 130L270 200','M140 104L150 62L178 84M260 104L250 62L222 84',circ(170,138,26),circ(230,138,26),'#'+circ(170,138,10),'#'+circ(230,138,10),'M192 156L200 184L208 156Z','M165 226q17 18 35 0q17 18 35 0','M150 256q17 18 35 0q17 18 30 0q17 18 35 0','M162 286q19 18 38 0q19 18 38 0','M130 210C108 262 124 320 176 346','M270 210C292 262 276 320 224 346','M176 350v24M190 352v22M210 352v22M224 350v24','M30 384C130 368 270 368 370 384',leaf(80,380,-2.5,40,9),leaf(130,372,-.7,40,9),leaf(250,372,-2.4,40,9),leaf(310,380,-.5,40,9)],
+apollo:['M140 92C98 152 106 250 170 304','M260 92C302 152 294 250 230 304','M120 92H280','M120 92q-14 0-14-14M280 92q14 0 14-14','M158 92V300M179 92V312M200 92V316M221 92V312M242 92V300','M170 304C170 350 230 350 230 304',rays(200,205,168,192,32,.05),circ(200,205,3)],
+artemis:['#M250 78A140 140 0 1 0 250 322A108 108 0 1 1 250 78Z','M250 78V322','M96 200H348','M348 200l-26-13M348 200l-26 13','M96 200l-18-13M96 200l-18 13M118 200l-18-13M118 200l-18 13',dot(340,70),dot(60,70),dot(350,330),dot(320,40,2),dot(90,340,2)],
+ares:['M108 232C106 122 294 122 292 232V300C292 332 262 342 242 330V256H158V330C138 342 108 332 108 300Z','M130 124C150 40 250 40 270 124','M160 104C170 74 188 62 200 58M200 58C214 62 232 78 240 104M180 112L184 72M220 112L216 72','M146 214H190V234H146Z','M210 214H254V234H210Z','M200 214V294','M52 20V384','#M52 20l-14 46h28Z','M40 384h24'],
+aphrodite:[fan(200,326,236,205,335,9),'M172 326H228L214 356H186Z',circ(200,296,13),'#'+circ(200,296,5),circ(112,110,5),circ(300,96,4),circ(334,150,3),circ(80,170,3),'M20 382q30-18 60 0t60 0t60 0t60 0t60 0t60 0'],
+hephaestus:['M60 236C80 246 110 256 130 256C130 290 118 302 98 302V336H302V302C282 302 262 290 262 256H322V216H130V236Z','M120 336V320H280V336','M199 188L223 171L181 112L157 129Z','M330 50L190 150','M256 200l12-30M276 206l30-16M242 194l-4-32M292 216l32 6M226 196l-24-20',dot(312,168,2),dot(330,200,2)],
+hermes:['~M200 78C160 46 100 54 56 86C98 86 130 94 152 110C120 106 92 116 72 138C112 132 152 130 200 146','M200 40V372',circ(200,32,9),'~M200 150C256 168 256 206 200 226C144 246 144 286 200 306C250 322 250 350 200 368'],
+hestia:['#M200 50C240 120 290 170 290 250C290 320 250 362 200 362C150 362 110 320 110 250C110 200 140 170 160 130C170 160 185 170 190 160C200 130 190 90 200 50Z','M200 190C225 230 245 255 245 288C245 322 225 338 200 338C175 338 155 322 155 288C155 255 180 230 200 190Z','M70 386H330','M92 386q0-26 28-26h160q28 0 28 26',rays(200,236,160,184,14,.22),dot(60,120),dot(340,140)],
+hades:['M200 372V160','M140 50C140 118 160 160 200 160C240 160 260 118 260 50','M140 50l-17 38M140 50l17 38','M260 50l-17 38M260 50l17 38',circ(200,150,6),'M70 330q40-30 80 0t80 0t80 0',circ(60,150,5),circ(340,190,4)],
+dionysus:['M200 96V52','M200 58C250 22 310 42 330 82C290 92 240 92 200 58Z','M200 58L300 72','#'+circ(142,124,27),'#'+circ(200,124,27),'#'+circ(258,124,27),circ(112,170,27),circ(170,170,27),circ(230,170,27),circ(288,170,27),circ(142,216,27),circ(200,216,27),circ(258,216,27),circ(172,262,27),circ(228,262,27),circ(200,308,27)],
+/* places, viewBox 0 0 400 260 */
+olympus:['M8 236L92 152L132 178L200 58L242 124L276 98L392 236Z','M166 104L182 124L198 106L214 130L232 114','M30 196q20-20 50-8q25-18 55 0q30-10 50 10H30','M240 206q22-18 48-6q24-14 50 4q22-6 40 10H240',circ(330,52,20),rays(330,52,28,40,10,.1)],
+acropolis:['M40 214H360M28 226H372M16 238H384','M46 96H354V112H46Z','M42 96L200 40L358 96Z','M110 90L200 58L290 90',cols(72,328,8,112,214),'M0 252Q100 244 200 248T400 252'],
+delphi:['M66 214H334M54 226H346','M88 118H312V132H88Z','M96 118L130 82H270L304 118','M150 82L200 52L250 82',cols(96,304,6,132,214),'M0 70L60 28L110 60L170 12L230 54L290 22L350 60L400 40','M0 252Q100 244 200 248T400 252'],
+sounion:['M54 214H346M42 226H358','M66 96H196V112H66Z',cols(84,276,5,112,214),'M230 118L252 132L276 118','M0 150Q70 130 120 160T400 250M0 252H400','M20 236q20-12 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0',dot(330,60,3),dot(60,50,2)]
+};
+function emblem(key,vb,label){
+ var parts=EM[key],main='',i;
+ function mk(p){var f=false,m=false;if(p[0]==='#'){f=true;p=p.slice(1)}if(p[0]==='~'){m=true;p=p.slice(1)}
+  var s='<path'+(f?' class="f"':'')+' d="'+p+'"/>';if(m)s+='<path'+(f?' class="f"':'')+' transform="translate(400 0) scale(-1 1)" d="'+p+'"/>';return s}
+ for(i=0;i<parts.length;i++)main+=mk(parts[i]);
+ var vv=vb.split(' '),pw=+vv[2],ph=+vv[3];
+ return '<svg class="sk" viewBox="-14 -14 '+(pw+28)+' '+(ph+28)+'" role="img" aria-label="'+label+'"><rect class="plq" x="-8" y="-8" width="'+(pw+16)+'" height="'+(ph+16)+'" rx="14"/><rect class="tex" x="-8" y="-8" width="'+(pw+16)+'" height="'+(ph+16)+'" rx="14" fill="url(#stone)"/><g class="echo" filter="url(#rough2)" transform="translate(3 4)">'+main+'</g><g filter="url(#emboss)"><g class="main" filter="url(#rough)">'+main+'</g></g></svg>';
+}
+function drawIn(svg){
+ if(reduce||!svg)return;var els=$$('.main path',svg);
+ els.forEach(function(p){p.setAttribute('pathLength','1');p.style.transition='none';p.style.strokeDasharray='1';p.style.strokeDashoffset='1'});
+ void svg.getBoundingClientRect();
+ els.forEach(function(p,i){p.style.transition='stroke-dashoffset 1.5s cubic-bezier(.5,0,.2,1) '+Math.min(i*60,700)+'ms';p.style.strokeDashoffset='0'});
+ setTimeout(function(){els.forEach(function(p){p.style.strokeDasharray='';p.style.strokeDashoffset='';p.style.transition=''})},2800);
+}
+
+/* ---------- content ---------- */
+var G=[
+{id:'zeus',n:'Зевс',g:'Ζεύς',r:'Юпитер',ep:'Царь богов и людей',dom:'Небо, гром, молния, закон и гостеприимство.',sym:['молния','орёл','дуб','эгида'],
+ st:['Младший сын Кроноса и Реи вырос на Крите, где его вскормила коза Амалфея. После победы над титанами он стал верховным богом и поселился на Олимпе. Зевс следил за клятвами и справедливостью, а странников и просителей считал неприкосновенными.','О нём рассказывали больше историй, чем о любом другом боге: браки, превращения, спор с Прометеем. В его честь проходили Олимпийские игры, и перемирие на время игр считалось священным.'],
+ ft:['Оракул','Древнейшее святилище Зевса находилось в Додоне. Жрецы толковали шелест листьев священного дуба.'],bg:'#1a2238',ac:'#b9cdff'},
+{id:'hera',n:'Гера',g:'Ήρα',r:'Юнона',ep:'Царица богов, хранительница брака',dom:'Брак, семья, женщины и роды.',sym:['диадема','павлин','гранат','корова'],
+ st:['Сестра и жена Зевса. Её почитали там, где ценили семью и домашний очаг. В мифах Гера чаще всего ревнует и мстит за измены мужа, и страдают от этого возлюбленные Зевса и их дети.','Главные святилища Геры стояли в Аргосе и на Самосе. Хвост павлина, по мифу, украшен глазами Аргуса: Гера перенесла их туда после гибели стоглазого стража.'],
+ ft:['Храм','Герайон на Самосе был одним из самых больших греческих храмов своего времени.'],bg:'#261a2e',ac:'#cba0e6'},
+{id:'poseidon',n:'Посейдон',g:'Ποσειδών',r:'Нептун',ep:'Владыка морей и землетрясений',dom:'Море, землетрясения, источники и лошади.',sym:['трезубец','конь','дельфин','бык'],
+ st:['Брат Зевса, получивший по жребию власть над морем. Моряки молились ему перед плаванием, а землетрясение считали его гневом. Одно из прозвищ бога означало «колебатель земли».','Он спорил с Афиной за власть над Афинами. Посейдон ударил трезубцем в скалу Акрополя, и вышел солёный источник. Афина посадила оливу, и горожане выбрали её дар.'],
+ ft:['Мыс Сунион','Храм Посейдона на мысе Сунион стоит на скале над морем и издалека виден кораблям, идущим к Аттике.'],bg:'#0b2a33',ac:'#74d6df'},
+{id:'demeter',n:'Деметра',g:'Δήμητρα',r:'Церера',ep:'Богиня урожая',dom:'Хлеб, земледелие, плодородие и смена времён года.',sym:['колосья','факел','мак','змеи'],
+ st:['Сестра Зевса, научившая людей возделывать землю. Когда Аид унёс её дочь Персефону в подземное царство, Деметра перестала заботиться о полях, и начался голод.','Зевс уладил дело: часть года Персефона проводит под землёй, часть с матерью. Так греки объясняли зиму и возвращение весны.'],
+ ft:['Элевсин','В Элевсине каждый год совершали тайные обряды в честь Деметры и Персефоны. Посвящённые хранили секрет, и подробностей до нас дошло мало.'],bg:'#2a2711',ac:'#e3c65c'},
+{id:'athena',n:'Афина',g:'Αθηνά',r:'Минерва',ep:'Богиня мудрости и разумной войны',dom:'Разум, ремёсла, стратегия, город.',sym:['сова','олива','эгида','шлем'],
+ st:['Афина родилась из головы Зевса сразу взрослой и в доспехах. Гефест помог ей появиться на свет, расколов Зевсу голову. Так греки объясняли, почему она воплощает разум.','Она покровительствовала героям от Одиссея до Персея, а также ткачам и мастерам. Её именем назван город Афины.'],
+ ft:['Парфенон','Храм на Акрополе строили с 447 по 432 год до н. э. Внутри стояла статуя Афины из золота и слоновой кости работы Фидия, высотой около 12 метров.'],bg:'#1a2325',ac:'#b0c9a4'},
+{id:'apollo',n:'Аполлон',g:'Απόλλων',r:'Аполлон',ep:'Бог света, музыки и предсказаний',dom:'Свет, музыка, пророчество, исцеление, стрельба из лука.',sym:['лира','лавр','лук','треножник'],
+ st:['Сын Зевса и Лето, брат-близнец Артемиды. Родился на острове Делос. Покровитель Муз, он вёл их хоровод, а его лира задавала лад всей Греции.','В Дельфах он убил змея Пифона и основал оракул. Жрица Пифия отвечала просителям от его имени.'],
+ ft:['Надпись','На храме Аполлона в Дельфах, по преданию, была высечена фраза «Познай самого себя».'],bg:'#35260c',ac:'#ffd05c'},
+{id:'artemis',n:'Артемида',g:'Άρτεμις',r:'Диана',ep:'Богиня охоты и дикой природы',dom:'Охота, леса, звери, луна, девичество и роды.',sym:['лук','олень','кипарис','полумесяц'],
+ st:['Сестра-близнец Аполлона. Она с луком бродила по лесам со свитой нимф и дала обет не вступать в брак. Артемида защищала молодых животных и девушек, но жестоко карала нарушителей её покоя.','Охотник Актеон увидел её купающейся, и богиня превратила его в оленя: его растерзали собственные собаки. Жестокость в мифах уживается у неё с заботой о слабых.'],
+ ft:['Эфес','Храм Артемиды в Эфесе греки считали одним из семи чудес света.'],bg:'#13202a',ac:'#c3d8ea'},
+{id:'ares',n:'Арес',g:'Άρης',r:'Марс',ep:'Бог войны',dom:'Битва, ярость и кровопролитие.',sym:['копьё','шлем','стервятник','пёс'],
+ st:['Сын Зевса и Геры. Афину греки чтили как богиню разумной войны, а Ареса считали воплощением её жестокости. Даже родители относились к нему холодно.','С ним ходили спутники Фобос и Деймос, Страх и Ужас. Роман Ареса и Афродиты раскрыл Гелиос, а Гефест накрыл любовников невидимой сетью на глазах у богов.'],
+ ft:['Спутники Марса','Две луны планеты Марс названы Фобос и Деймос в память о спутниках бога войны.'],bg:'#34110f',ac:'#f26e4c'},
+{id:'aphrodite',n:'Афродита',g:'Αφροδίτη',r:'Венера',ep:'Богиня любви и красоты',dom:'Любовь, красота, желание.',sym:['раковина','голубь','роза','мирт'],
+ st:['О её рождении рассказывали по-разному. У Гомера она дочь Зевса и Дионы. У Гесиода родилась из морской пены у берегов Кипра, поэтому её звали Киприда.','Она пообещала Парису прекраснейшую из женщин в обмен на яблоко с надписью «прекраснейшей». С этого началась дорога к Троянской войне.'],
+ ft:['Пояс','В «Илиаде» Гера просит у Афродиты её пояс, чтобы вызвать у Зевса любовь и отвлечь его от битвы.'],bg:'#35181f',ac:'#f3a6b8'},
+{id:'hephaestus',n:'Гефест',g:'Ήφαιστος',r:'Вулкан',ep:'Бог огня и кузнечного дела',dom:'Огонь, кузница, ремесло, мастера.',sym:['молот','наковальня','клещи','огонь'],
+ st:['Единственный хромой бог Олимпа и самый искусный мастер. Он ковал молнии для Зевса, доспехи для Ахилла и золотых помощниц, которые двигались сами.','По одному рассказу, Гера сбросила его с Олимпа за уродство, и мастерскую он устроил на Лемносе. Позже Гефест вернулся и построил богам их дворцы.'],
+ ft:['Пандора','Первую женщину, Пандору, по приказу Зевса вылепил из глины Гефест.'],bg:'#2d170a',ac:'#ff9742'},
+{id:'hermes',n:'Гермес',g:'Ερμής',r:'Меркурий',ep:'Вестник богов, покровитель путников',dom:'Дороги, торговля, красноречие, хитрость, проводник душ.',sym:['кадуцей','крылатые сандалии','петас','черепаха'],
+ st:['В день рождения Гермес сделал лиру из панциря черепахи и украл коров Аполлона. Аполлон разгневался, но получил лиру в обмен и простил малыша.','Взрослым Гермес носил приказы Зевса, вёл души умерших в Аид и охранял путников. Каменные столбы с его головой, гермы, стояли на перекрёстках и у домов.'],
+ ft:['Слово','Слово «герметичный» идёт от Гермеса Трисмегиста: алхимики называли «печатью Гермеса» способ наглухо запаивать сосуды.'],bg:'#112a27',ac:'#72e3c5'},
+{id:'hestia',n:'Гестия',g:'Εστία',r:'Веста',ep:'Богиня домашнего очага',dom:'Очаг, дом, жертвенный огонь, гостеприимство.',sym:['огонь очага','покрывало','дом'],
+ st:['Старшая из детей Кроноса и самая тихая из богов. В мифах о ней почти нет приключений: она отказалась выйти замуж и осталась хранить огонь.','Каждую трапезу и каждое жертвоприношение начинали с обращения к ней. В греческих городах был общий очаг, и огонь на нём не гасили.'],
+ ft:['Дионис','В некоторых списках двенадцати место Гестии занимает Дионис. Одни авторы пишут, что она уступила трон добровольно, другие числили обоих олимпийцами.'],bg:'#2f160e',ac:'#ffb870'}
+];
+var B=[
+{id:'hades',n:'Аид',g:'Άδης',r:'Плутон',t:'Хозяин подземного царства. На Олимпе не жил, поэтому в список двенадцати его обычно не включали. Греки избегали произносить его имя и говорили «Богатый»: в земле лежат и руды, и зерно. У него был шлем-невидимка, а вход в царство сторожил трёхголовый пёс Цербер.',bg:'#0c0c14',ac:'#a79bd8'},
+{id:'dionysus',n:'Дионис',g:'Διόνυσος',r:'Бахус',t:'Бог вина, праздников и театра. Единственный олимпиец, чья мать была смертной: Семела. Из его праздников вырос греческий театр. Трагедии ставили на Великих Дионисиях, где зрители выбирали лучшего автора.',bg:'#2a1030',ac:'#d27aae'}
+];
+var K={zeus:['Кронос и Рея','Гера','Афина, Аполлон, Артемида, Гермес, Арес, Дионис'],hera:['Кронос и Рея','Зевс','Арес, Геба; Гефеста по Гесиоду родила одна'],poseidon:['Кронос и Рея','Амфитрита','Тритон, Полифем, Пегас'],demeter:['Кронос и Рея','Нет постоянного супруга','Персефона (от Зевса)'],athena:['Зевс и Метида','Не вышла замуж','Детей нет'],apollo:['Зевс и Лето','Не женился, любил многих','Асклепий, бог врачевания'],artemis:['Зевс и Лето','Не вышла замуж','Детей нет'],ares:['Зевс и Гера','Афродита (возлюбленная)','Фобос, Деймос, Гармония'],aphrodite:['Зевс и Диона, либо морская пена','Гефест (по Гомеру)','Эрот, Эней, Гармония'],hephaestus:['Гера, по Гесиоду без отца','Афродита (по Гомеру)','Нет известных детей'],hermes:['Зевс и Майя','Нет постоянной супруги','Пан (по одной версии), Автолик'],hestia:['Кронос и Рея','Не вышла замуж','Детей нет'],hades:['Кронос и Рея','Персефона','Детей нет'],dionysus:['Зевс и Семела','Ариадна','Тоант, Стафил, Гименей (по разным источникам)']};
+var ALL=G.concat(B);
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var PH=window.__PH||{};
+function photo(id){var p=PH[id];return p?'<div class="plate"><img src="'+p.uri+'" alt="'+p.alt+'" width="'+p.w+'" height="'+p.h+'" loading="lazy" decoding="async"></div>':''}
+var PRE=document.documentElement.hasAttribute('data-pre');
+var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+
+/* ---------- hero ring ---------- */
+(function(){
+ var svg=$('#ring'),cx=260,cy=260,R=200,pts=[],i,html='<circle class="orbit" cx="260" cy="260" r="200"/><circle class="orbit" cx="260" cy="260" r="150" stroke-dasharray="2 8"/>';
+ for(i=0;i<12;i++){var a=-PI/2+i*PI/6;pts.push([cx+R*C(a),cy+R*S(a),a])}
+ var d='M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('L')+'Z';
+ html+='<path class="link" pathLength="1" d="'+d+'"/>';
+ html+='<text class="num" x="260" y="296" text-anchor="middle">12</text><text class="cap" x="260" y="326" text-anchor="middle">тронов на Олимпе</text>';
+ for(i=0;i<12;i++){var p=pts[i],c=C(p[2]),s=S(p[2]),anc=Math.abs(c)<.3?'middle':(c>0?'start':'end'),tx=p[0]+c*20,ty=p[1]+s*20+(Math.abs(c)<.3?(s>0?16:-6):5);
+  html+='<a href="#g-'+G[i].id+'" aria-label="'+G[i].n+'" data-go="g-'+G[i].id+'"><circle class="halo" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="17"/><circle class="st" style="animation-delay:'+(i*.33).toFixed(2)+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5.5"/><text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="'+anc+'">'+G[i].n+'</text></a>';
+ }
+ if(PRE)return;
+ svg.innerHTML=html;
+ var h=$('#h1'),w=h.innerHTML.split('<em>');
+ function wrap(t,off){return t.split(' ').filter(Boolean).map(function(x,k){return '<span style="animation-delay:'+(.15+(k+off)*.16).toFixed(2)+'s">'+x+'</span>'}).join(' ')}
+ h.innerHTML=wrap(w[0],0)+' <em>'+wrap(w[1].replace('</em>',''),1)+'</em>';
+})();
+
+/* ---------- gods ---------- */
+(function(){
+
+ if(PRE)return;
+ $('#gods').innerHTML=G.map(function(g,i){
+  return '<section class="god'+(i%2?' flip':'')+'" id="g-'+g.id+'" data-world data-bg="'+g.bg+'" data-ac="'+g.ac+'" data-name="'+g.g+' · '+g.n+'" style="--ac:'+g.ac+';--sbg:'+g.bg+'"><div class="in">'
+  +'<div class="art">'+photo(g.id)+'<span class="rn" aria-hidden="true">'+ROM[i]+'</span><div class="seal">'+emblem(g.id,'0 0 400 400','Эмблема: '+g.sym.slice(0,2).join(', '))+'</div></div>'
+  +'<div class="txt"><p class="gr rv">'+g.g+'</p><h2 class="rv">'+g.n+'</h2><p class="ep rv">'+g.ep+'. Трон '+ROM[i]+'</p>'
+  +'<dl class="rv"><dt>Власть</dt><dd>'+g.dom+'</dd><dt>У римлян</dt><dd>'+g.r+'</dd><dt>Символы</dt><dd><ul>'+g.sym.map(function(s){return '<li><button type="button" class="sy" data-s="'+s+'" aria-haspopup="dialog">'+s+'</button></li>'}).join('')+'</ul></dd></dl>'
+  +'<div class="story rv"><p>'+g.st[0]+'</p><p>'+g.st[1]+'</p></div>'
+  +'<div class="ft rv"><b>'+g.ft[0]+'</b>'+g.ft[1]+'</div></div></div></section>';
+ }).join('');
+ $('#pair').innerHTML=B.map(function(b){
+  return '<figure id="g-'+b.id+'">'+'<div class="bart">'+photo(b.id)+'<div class="seal">'+emblem(b.id,'0 0 400 400','Эмблема: '+b.n)+'</div></div><figcaption><h3><i>'+b.g+' · '+b.r+'</i>'+b.n+'</h3><p>'+b.t+'</p></figcaption></figure>';
+ }).join('');
+})();
+
+/* ---------- kinship ---------- */
+(function(){
+ var chips=$('#chips'),panel=$('#panel');
+ if(!PRE)chips.innerHTML=ALL.map(function(g,i){return '<button type="button" aria-pressed="'+(i===0)+'" data-id="'+g.id+'">'+g.n+'</button>'}).join('');
+ function show(id){
+  var g=ALL.filter(function(x){return x.id===id})[0],k=K[id];
+  $$('button',chips).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.id===id)});
+  panel.innerHTML='<div><h3><i>'+g.g+'</i>'+g.n+'</h3></div><dl><dt>Родители</dt><dd>'+k[0]+'</dd></dl><dl><dt>Союз</dt><dd>'+k[1]+'</dd></dl><dl><dt>Дети</dt><dd>'+k[2]+'</dd></dl>';
+ }
+ chips.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.id)});
+ if(!PRE)show('zeus');
+})();
+
+/* ---------- names table ---------- */
+if(!PRE)$('#tbl').innerHTML=ALL.map(function(g){return '<div class="row"><b>'+g.n+'</b><span class="ar">→</span><i>'+g.r+'</i></div>'}).join('');
+
+/* ---------- places ---------- */
+(function(){
+ var P=[
+ ['olympus','Μύτικας','Гора Олимп','Граница Фессалии и Македонии. Высшая точка Греции: вершина Митикас, 2 917 метров. Первое зафиксированное восхождение совершили в 1913 году.'],
+ ['acropolis','Ακρόπολη','Афинский Акрополь','Парфенон возводили с 447 по 432 год до н. э., архитекторы Иктин и Калликрат. Храм посвящён Афине Парфенос, Деве.'],
+ ['delphi','Δελφοί','Дельфы','Святилище Аполлона на склоне Парнаса. Греки считали это место центром мира и отмечали его камнем, омфалом, «пупом земли».'],
+ ['sounion','Σούνιο','Мыс Сунион','Храм Посейдона, построенный около 440 года до н. э. Остались несколько колонн над обрывом, зато видно их издалека с моря.']];
+ if(!PRE)$('#placeGrid').innerHTML=P.map(function(p){return '<article>'+emblem(p[0],'0 0 400 260','Эскиз: '+p[2])+'<h3><i>'+p[1]+'</i>'+p[2]+'</h3><p>'+p[3]+'</p></article>'}).join('');
+})();
+
+/* ---------- scroll world ---------- */
+if(window.__BUILD)return;
+var secs=$$('[data-world]'),now=$('#now'),bar=$('#bar'),body=document.body,cur=null,seen=[];
+function setWorld(s){
+ if(cur===s)return;cur=s;
+ body.style.setProperty('--bg',s.dataset.bg);body.style.setProperty('--ac',s.dataset.ac);
+ document.documentElement.style.setProperty('--ac',s.dataset.ac);
+ now.textContent=s.dataset.name;
+ var sk=s.classList.contains('god')?$('svg.sk',s):null;if(sk&&seen.indexOf(s)<0){seen.push(s);drawIn(sk)}
+ $$('.rv',s).forEach(function(el,i){el.style.transitionDelay=(i*90)+'ms';el.classList.add('on')});
+}
+body.style.setProperty('--bg','#120d0a');
+var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)setWorld(e.target)})},{rootMargin:'-42% 0px -42% 0px'});
+secs.forEach(function(s){io.observe(s)});
+var io2=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){var s=e.target.closest('[data-world]')||e.target;if(e.target.tagName==='ARTICLE'||e.target.tagName==='FIGURE'){var sk=$('svg.sk',e.target);if(sk&&seen.indexOf(e.target)<0){seen.push(e.target);drawIn(sk)}}$$('.rv',e.target).forEach(function(el){el.classList.add('on')})}})},{rootMargin:'0px 0px -12% 0px'});
+$$('.places article,.beyond figure').forEach(function(a){io2.observe(a)});
+$$('.rv').forEach(function(el){io2.observe(el)});
+
+/* ---------- smooth scroll + progress + parallax ---------- */
+var lenis=null;
+document.documentElement.style.scrollBehavior=reduce?'auto':'smooth';
+/* Lenis loads async: native smooth scroll until it arrives, and for good if the CDN is down */
+function startLenis(){if(!window.Lenis||reduce)return;try{lenis=new Lenis({lerp:.085,wheelMultiplier:.95});(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(0);document.documentElement.classList.add('lenis','lenis-smooth')}catch(e){lenis=null}}
+if(!reduce){var ls=document.createElement('script');ls.src='https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';ls.async=true;ls.onload=startLenis;document.head.appendChild(ls)}
+var arts=$$('.god .plate img'),ticking=false,wide=matchMedia('(min-width:821px)');
+if(wide.addEventListener)wide.addEventListener('change',function(){if(!wide.matches)arts.forEach(function(a){a.style.transform=''})});
+function onScroll(){
+ var max=document.documentElement.scrollHeight-innerHeight,y=window.scrollY||0;
+ bar.style.transform='scaleX('+(max>0?Math.min(1,y/max):0).toFixed(4)+')';
+ if(reduce)return;
+ var vh=innerHeight;
+ if(!wide.matches)return;
+ /* read every rect first, then write: interleaving forced a style recalc per emblem */
+ var rs=arts.map(function(a){return a.getBoundingClientRect()});
+ arts.forEach(function(a,i){var r=rs[i];if(r.bottom<-100||r.top>vh+100)return;var p=(r.top+r.height/2-vh/2)/vh;a.style.transform='translateY('+(p*-28).toFixed(1)+'px) scale(1.1)'});
+}
+addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;onScroll()})}},{passive:true});
+onScroll();
+document.addEventListener('click',function(e){
+ var a=e.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1),t=id==='top'?document.body:document.getElementById(id);if(!t)return;
+ e.preventDefault();
+ if(lenis)lenis.scrollTo(id==='top'?0:t,{offset:id==='top'?0:-40,duration:1.8,easing:function(x){return 1-Math.pow(1-x,4)}});
+ else t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+
+/* ---------- symbol cards ---------- */
+(function(){
+ var dlg=$('#sd');if(!dlg||!dlg.showModal)return;
+ var SY=null,list=[],idx=0,opener=null;
+ function data(){if(!SY){try{SY=JSON.parse($('#symdata').textContent)}catch(e){SY={}}}return SY}
+ function show(i){
+  idx=(i+list.length)%list.length;var k=list[idx],d=data()[k];if(!d)return;
+  var img=$('#sd-i');if(!img){img=document.createElement('img');img.id='sd-i';img.decoding='async';$('#sd-f').appendChild(img)}img.width=d.w;img.height=d.h;img.src=d.u;img.alt=d.c;
+  $('#sd-h').textContent=k.charAt(0).toUpperCase()+k.slice(1);
+  $('#sd-d').textContent=d.d;
+  var c=$('#sd-c');c.textContent=d.c+' ';var a=document.createElement('a');a.href='https://www.metmuseum.org/art/collection/search/'+d.id;a.target='_blank';a.rel='noopener';a.textContent='Метрополитен-музей';c.appendChild(a);
+  $('#sd-n').textContent=(idx+1)+' из '+list.length;
+ }
+ document.addEventListener('click',function(e){
+  var b=e.target.closest('.sy');if(!b)return;
+  var sec=b.closest('section');opener=b;
+  list=$$('.sy',b.closest('ul')).map(function(x){return x.dataset.s});
+  $('#sd-k').textContent=(sec.dataset.name||'').split(' · ').pop();
+  dlg.style.setProperty('--ac',sec.style.getPropertyValue('--ac'));dlg.style.setProperty('--sbg',sec.style.getPropertyValue('--sbg'));
+  show(list.indexOf(b.dataset.s));
+  if(lenis)lenis.stop();
+  dlg.showModal();
+ });
+ dlg.addEventListener('close',function(){if(lenis)lenis.start();if(opener)opener.focus({preventScroll:true})});
+ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+ $('.x',dlg).addEventListener('click',function(){dlg.close()});
+ $('.pv',dlg).addEventListener('click',function(){show(idx-1)});
+ $('.nx',dlg).addEventListener('click',function(){show(idx+1)});
+ dlg.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();show(idx-1)}else if(e.key==='ArrowRight'){e.preventDefault();show(idx+1)}});
+})();
+
+/* ---------- dust ---------- */
+(function(){
+ var cv=$('#dust'),c=cv.getContext('2d'),W,H,dpr,stars=[],ac='#d9aa4b',t0=0;
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+ size();addEventListener('resize',size);
+ for(var i=0;i<120;i++)stars.push({x:Math.random(),y:Math.random(),z:Math.random()*.9+.1,r:Math.random()*1.3+.3,p:Math.random()*6.28,s:Math.random()*.8+.3});
+ function frame(t){
+  c.clearRect(0,0,W,H);var y=window.scrollY||0;
+  if(((t/1000)|0)!==t0){t0=(t/1000)|0;ac=getComputedStyle(document.body).getPropertyValue('--ac').trim()||ac}
+  for(var i=0;i<stars.length;i++){var s=stars[i],yy=((s.y*H*1.4-y*s.z*.12)%(H*1.4)+H*1.4)%(H*1.4)-H*.2;
+   var a=.25+.55*s.z*(.5+.5*Math.sin(t/1000*s.s+s.p));
+   c.globalAlpha=reduce?.5*s.z:a;c.fillStyle=i%5===0?ac:'#f1e6d0';c.beginPath();c.arc(s.x*W,yy,s.r*s.z+.2,0,6.283);c.fill()}
+  if(!reduce&&!document.hidden)requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame);if(reduce)frame(0);
+})();
+/* ---------- rail ---------- */
+(function(){
+ var rail=$('#rail');if(!rail)return;
+ rail.innerHTML=G.map(function(g,i){return '<a href="#g-'+g.id+'" data-id="g-'+g.id+'" aria-label="'+g.n+'">'+ROM[i]+'<span>'+g.n+'</span></a>'}).join('');
+ var links=$$('a',rail);
+ var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){if(a.dataset.id===e.target.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}})},{rootMargin:'-45% 0px -45% 0px'});
+ G.forEach(function(g){var el=document.getElementById('g-'+g.id);if(el)io.observe(el)});
+ var gw=document.getElementById('gods');if(gw)new IntersectionObserver(function(en){en.forEach(function(e){rail.classList.toggle('on',e.isIntersecting)})},{rootMargin:'-40% 0px -40% 0px'}).observe(gw);
+})();
+})();
+</script>
+</body>
+</html>

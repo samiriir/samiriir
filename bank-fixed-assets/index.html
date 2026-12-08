@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Основные средства банка</title>
+<meta name="claude:search" content="Интерактивный учебный сайт об основных средствах коммерческого банка: 3D-макет банковского комплекса с кликабельными объектами, эскизы групп основных средств, проверка признания актива, жизненный цикл с проводками, калькулятор амортизации и тест. Выглядит как чертёж-синька с режимами «эскиз» и «объём». Похоже на интерактивный учебник по бухгалтерскому учёту в банке.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: точный, спокойный учебник для банковского бухгалтера — без рекламы, с фактами и проводками.
+   IDEA: чертёж-синька банковского комплекса; каждый объект на нём — инвентарная карточка.
+   PICTURE: 3D-макет отделения банка с банкоматом, хранилищем, ЦОДом, инкассаторской машиной; режим «эскиз» и «объём».
+   COLOUR and TYPE: оксфордский синий как лист синьки, белые листы, маджента — только выбранный объект и результат; Golos Text (кириллица).
+   LAYOUT: синяя полоса с макетом во всю ширину, далее белые листы: признание, группы-эскизы, цикл, калькулятор на синем, счета, тест. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0f1a36,#e8ecf6);--soft:light-dark(#4a5677,#a9b3cc);
+--line:light-dark(#d5dae6,#22315c);--sheet:light-dark(#f5f6f9,#0c1838);
+--navy:#0b1f4b;--night:#070f26;--mag:#e0115f;--magsoft:light-dark(#fde6ef,#3a0d24);--ok:light-dark(#0b6b4a,#5fd3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:14px}h3{font-size:20px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);font-size:17px;max-width:62ch}
+.blue{background:var(--navy);color:#eef2fb;--soft:#b8c3df;--line:#2a3f78}
+:root[data-theme=dark] .blue{background:#0a1a40}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:1px solid #243a72}
+nav.top .in{display:flex;gap:6px 18px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav.top b{font-weight:800;margin-right:auto;display:flex;gap:8px;align-items:center}
+nav.top a{text-decoration:none;color:#c9d3ee;padding:6px 2px;font-size:15px}
+nav.top a:hover{color:#fff}
+@media(max-width:900px){nav.top{position:static}nav.top .links{display:flex;gap:14px;overflow-x:auto;width:100%}nav.top a{flex:none}}
+/* hero */
+.hero{padding-bottom:28px}
+.hero .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:22px}
+.hero .lead{margin:0}
+.stage{position:relative;height:clamp(420px,64vh,680px);border:1px solid #2a3f78;border-radius:6px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 35%,#163271,#0b1f4b 70%)}
+.stage .cv{position:relative;height:100%}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}
+.seg{display:inline-flex;background:rgba(7,15,38,.75);border:1px solid #3a5291;border-radius:6px;padding:3px}
+.seg button,.tb{min-height:40px;min-width:40px;padding:0 14px;border:0;border-radius:4px;background:transparent;color:#dbe3f7;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.tb{background:rgba(7,15,38,.75);border:1px solid #3a5291}
+@media(max-width:600px){.seg button,.tb{padding:0 10px}.tools{left:8px;top:8px;flex-wrap:nowrap}}
+.tb:hover,.seg button:hover{color:#fff}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lab{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:1px solid rgba(255,255,255,.55);background:rgba(7,15,38,.72);
+ color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:20px;cursor:pointer;white-space:nowrap;min-height:30px}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:12px;background:rgba(255,255,255,.55)}
+.lab[aria-pressed=true]{background:var(--mag);border-color:var(--mag);z-index:5}
+.lab[aria-pressed=true]::after{background:var(--mag)}
+.card3d{position:absolute;right:12px;top:12px;bottom:12px;width:min(360px,40%);z-index:4;background:#fff;color:#0f1a36;border-radius:6px;
+ padding:18px 20px;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35);--soft:#4a5677;--line:#d5dae6}
+:root[data-theme=dark] .card3d{background:#0f1f4a;color:#e8ecf6;--soft:#a9b3cc;--line:#2a3f78}
+.card3d .sk{color:var(--navy);height:120px;width:100%;margin:-4px 0 6px}
+:root[data-theme=dark] .card3d .sk{color:#cfd9f5}
+.card3d h3{margin-bottom:6px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line);font-size:14px}
+.meta dt{color:var(--soft)}.meta dd{margin:0;font-weight:600}
+.card3d p{font-size:15px}
+.note{font-size:14px;color:var(--soft);border-left:3px solid var(--mag);padding-left:10px;margin-top:8px}
+.hint{margin-top:12px;font-size:14px;color:#b8c3df}
+.nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#dbe3f7}
+@media(max-width:900px){.hero .head{grid-template-columns:1fr}.card3d{position:static;width:auto;margin-top:12px;box-shadow:none}
+ .stage{height:auto}.stage .cv{height:min(70vh,460px)}}
+@media(max-width:900px){.stage{background:none;border:0;overflow:visible}.stage .cv{border:1px solid #2a3f78;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#163271,#0b1f4b 70%)}}
+/* criteria checker */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.crit{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.crit li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.crit .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--sheet);border:1px solid var(--line);transition:background .2s}
+.crit li.y .ic{background:var(--ok);color:#fff;border-color:transparent}
+.crit li.n .ic{background:var(--mag);color:#fff;border-color:transparent}
+.crit b{display:block}
+.crit span{color:var(--soft);font-size:15px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,2.4vw,26px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .wide{grid-column:1/-1}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input,select{font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{padding:0;border:0;accent-color:var(--mag);min-height:44px}
+.verdict{margin-top:18px;padding:16px 18px;border-radius:6px;background:var(--bg);border:2px solid var(--mag)}
+.verdict b{font-size:22px;display:block;line-height:1.2;margin-bottom:4px}
+.verdict .acc{display:inline-block;margin-top:6px;font-weight:700;color:var(--mag)}
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:24px}
+.gcard{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:14px 16px 16px;cursor:pointer;min-height:44px}
+.gcard:hover{border-color:var(--navy)}
+:root[data-theme=dark] .gcard:hover{border-color:#8ea2d9}
+.gcard .sk{color:var(--navy);width:100%;height:150px;background:
+ linear-gradient(var(--line) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/20px 20px;border-radius:4px;margin-bottom:12px}
+:root[data-theme=dark] .gcard .sk{color:#cfd9f5}
+.gcard b{font-size:17px;line-height:1.25}
+.gcard small{color:var(--soft);font-size:14px;margin-top:4px}
+.sk path,.sk rect,.sk circle,.sk line,.sk polyline{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sk .f{fill:currentColor;stroke:none;opacity:.12}
+.sk .d{stroke:var(--mag);stroke-width:1;stroke-dasharray:none}
+.sk .h{stroke-dasharray:4 4;opacity:.6}
+.sk text{fill:var(--mag);font:600 10px "Golos Text",sans-serif;stroke:none}
+dialog{border:0;border-radius:8px;padding:0;max-width:min(760px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(7,15,38,.6)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0}
+.dlg .pic{background:var(--navy);color:#e6ecfb;padding:20px;display:grid;place-items:center}
+.dlg .pic svg{width:100%;height:auto;max-height:260px}
+.dlg .txt{padding:22px 24px}
+.x{float:right;border:1px solid var(--line);background:var(--bg);border-radius:6px;width:44px;height:44px;cursor:pointer;font-size:20px;margin:-6px -8px 0 8px}
+@media(max-width:640px){.dlg{grid-template-columns:1fr}}
+/* lifecycle */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps button{width:100%;height:100%;text-align:left;border:0;border-top:4px solid var(--line);background:none;padding:14px 14px 14px 0;cursor:pointer;counter-increment:s}
+.steps button::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);font-weight:800;margin-bottom:8px;background:var(--bg)}
+.steps button b{display:block;font-size:17px}
+.steps button span{color:var(--soft);font-size:14px}
+.steps button[aria-selected=true]{border-top-color:var(--mag)}
+.steps button[aria-selected=true]::before{background:var(--mag);color:#fff;border-color:var(--mag)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.steps button{border-top:0;border-left:4px solid var(--line);padding:10px 14px}.steps button[aria-selected=true]{border-left-color:var(--mag)}}
+.post{margin-top:20px}
+.entry{display:grid;grid-template-columns:110px 110px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.entry .dk{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry .dk small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+@media(max-width:560px){.entry{grid-template-columns:1fr 1fr}.entry p{grid-column:1/-1}}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:22px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.blue label{color:#b8c3df}
+.blue input{background:#0f2860;border-color:#34509a;color:#fff}
+.blue .chip{background:transparent;border-color:#3a5291;color:#dbe3f7}
+.blue .chip[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.res{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:10px;align-items:baseline}
+.res .big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;color:#fff}
+.res .big small{font-size:16px;font-weight:500;color:#b8c3df}
+.res div{display:grid}
+.res span{color:#b8c3df;font-size:14px}
+.res strong{font-size:20px}
+.chart{min-height:300px;margin-top:8px}
+.chart svg text{fill:#b8c3df;font:12px "Golos Text",sans-serif}
+.jr{margin-top:12px;font-size:15px;color:#dbe3f7}
+.jr b{color:#fff}
+/* accounts table */
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td:first-child{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:var(--magsoft)}
+.filter{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.filter label{flex:1 1 260px}
+/* quiz */
+.quiz{display:grid;gap:18px;margin-top:22px}
+.q{border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.q h3{font-size:18px;margin-bottom:12px;line-height:1.35}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--mag);background:var(--magsoft)}
+.why{margin-top:10px;color:var(--soft);font-size:15px}
+.score{font-weight:700}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+footer p{max-width:90ch}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top" aria-label="Разделы"><div class="in">
+ <b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 3l10 6v1H2zM4 11h2v8H4zm4 0h2v8H8zm4 0h2v8h-2zm4 0h2v8h-2zM2 20h20v2H2z" fill="#fff"/></svg>Основные средства банка</b>
+ <span class="links"><a href="#model">Макет</a> <a href="#priznanie">Признание</a> <a href="#gruppy">Группы</a> <a href="#cikl">Жизненный цикл</a> <a href="#amort">Амортизация</a> <a href="#scheta">Счета</a> <a href="#test">Тест</a></span>
+</div></nav>
+
+<header class="band blue hero" id="model">
+ <div class="in">
+  <div class="head">
+   <h1>Основные средства коммерческого банка</h1>
+   <p class="lead">Здания, земля, банкоматы, хранилища, серверы и инкассаторские машины — всё, чем банк работает годами. Нажмите на объект макета, чтобы открыть его инвентарную карточку.</p>
+  </div>
+  <div class="stage">
+   <div class="cv" id="cv">
+    <div class="tools">
+     <div class="seg" role="group" aria-label="Вид макета">
+      <button id="mSketch" aria-pressed="true">Эскиз</button><button id="mVol" aria-pressed="false">Объём</button>
+     </div>
+     <button class="tb" id="zIn" aria-label="Приблизить">+</button>
+     <button class="tb" id="zOut" aria-label="Отдалить">−</button>
+     <button class="tb" id="reset">Сбросить</button>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="nogl" id="nogl"><p>3D-макет не загрузился в этом браузере. Карточки объектов доступны в разделе «Группы основных средств» ниже.</p></div>
+   </div>
+   <aside class="card3d" id="info" aria-live="polite"></aside>
+  </div>
+  <p class="hint">Перетащите макет, чтобы повернуть его. Подписи над объектами — тоже кнопки.</p>
+ </div>
+</header>
+
+<section class="band" id="priznanie">
+ <div class="in two">
+  <div>
+   <h2>Когда имущество становится основным средством</h2>
+   <p class="lead">Банк признаёт объект основным средством, только если выполнены все условия сразу. Не выполнено одно — объект попадает на другой счёт.</p>
+   <ul class="crit" id="crit">
+    <li data-k="phys"><span class="ic">?</span><div><b>Есть материальная форма</b><span>Программы и лицензии — нематериальные активы, а не основные средства.</span></div></li>
+    <li data-k="use"><span class="ic">?</span><div><b>Используется в деятельности банка</b><span>Для оказания услуг или управленческих нужд, а не для продажи или сдачи в аренду.</span></div></li>
+    <li data-k="term"><span class="ic">?</span><div><b>Служит дольше 12 месяцев</b><span>Срок полезного использования больше года.</span></div></li>
+    <li data-k="lim"><span class="ic">?</span><div><b>Стоимость выше лимита банка</b><span>Лимит банк сам устанавливает в учётной политике.</span></div></li>
+   </ul>
+  </div>
+  <div class="sheet">
+   <h3 style="margin-bottom:12px">Проверьте объект</h3>
+   <div class="chips" id="presets" role="group" aria-label="Примеры"></div>
+   <form class="form" id="chk">
+    <label class="wide">Объект<input id="cName" value="Банкомат с функцией приёма наличных"></label>
+    <label>Стоимость, ₽<input id="cCost" type="number" min="0" step="1000" inputmode="numeric" value="1400000"></label>
+    <label>Лимит банка, ₽<input id="cLim" type="number" min="0" step="1000" inputmode="numeric" value="100000"></label>
+    <label>Срок использования, мес.<input id="cTerm" type="number" min="1" step="1" inputmode="numeric" value="60"></label>
+    <label>Назначение<select id="cUse">
+     <option value="own">Работа банка и управление</option>
+     <option value="rent">Сдача в аренду, рост стоимости</option>
+     <option value="sale">Продажа в течение года</option>
+     <option value="soft">Программа или лицензия</option>
+    </select></label>
+   </form>
+   <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="gruppy" style="padding-top:0">
+ <div class="in">
+  <h2>Группы основных средств</h2>
+  <p class="lead">Эскизы типичных объектов банка. Нажмите на карточку — откроется описание, счёт учёта и особенности.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+<dialog id="dlg" aria-labelledby="dT"><div class="dlg"><div class="pic" id="dPic"></div><div class="txt" id="dTxt"></div></div></dialog>
+
+<section class="band" id="cikl" style="padding-top:0">
+ <div class="in">
+  <h2>Жизненный цикл объекта и проводки</h2>
+  <p class="lead">Путь банкомата от покупки до списания. Выберите этап, чтобы увидеть бухгалтерские записи по плану счетов для кредитных организаций.</p>
+  <div class="steps" id="steps" role="tablist" aria-label="Этапы"></div>
+  <div class="post" id="post" role="tabpanel"></div>
+ </div>
+</section>
+
+<section class="band blue" id="amort">
+ <div class="in">
+  <h2>Калькулятор амортизации</h2>
+  <p class="lead">Банки начисляют амортизацию линейным способом: стоимость за вычетом ликвидационной равномерно распределяется на срок полезного использования. Сроки в примерах условные — банк определяет их сам.</p>
+  <div class="calc">
+   <div>
+    <div class="chips" id="aPre" role="group" aria-label="Примеры объектов"></div>
+    <form class="form" id="aForm">
+     <label>Первоначальная стоимость, ₽<input id="aCost" type="number" min="0" step="1000" inputmode="numeric" value="1200000"></label>
+     <label>Ликвидационная стоимость, ₽<input id="aLiq" type="number" min="0" step="1000" inputmode="numeric" value="0"></label>
+     <label>Срок полезного использования, мес.<input id="aTerm" type="number" min="13" step="1" inputmode="numeric" value="60"></label>
+     <label>Ввод в эксплуатацию<input id="aStart" type="month" value="2026-01"></label>
+     <label class="wide">Месяц эксплуатации: <span id="aMl" class="num"></span><input id="aM" type="range" min="1" max="60" value="24"></label>
+    </form>
+   </div>
+   <div>
+    <div class="res">
+     <div><span>Ежемесячно</span><div class="big num" id="rMon"></div></div>
+     <div><span>Накоплено</span><strong class="num" id="rAcc"></strong></div>
+     <div><span>Остаточная стоимость</span><strong class="num" id="rRes"></strong></div>
+    </div>
+    <div class="fig chart" id="chart"><svg id="chartSvg" role="img" aria-label="График остаточной стоимости"></svg></div>
+    <p class="jr" id="jr"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="scheta">
+ <div class="in">
+  <h2>Счета учёта</h2>
+  <p class="lead">Основные счета плана счетов кредитных организаций, через которые проходят основные средства и соседние с ними активы.</p>
+  <div class="filter"><label>Найти счёт или слово<input id="q" type="search" placeholder="Например, 60414 или земля"></label></div>
+  <table class="stack" id="acc"><thead><tr><th>Счёт</th><th>Название</th><th>Что на нём</th></tr></thead><tbody></tbody></table>
+  <p id="empty" hidden>Ничего не найдено. Попробуйте номер счёта второго порядка, например 604.</p>
+ </div>
+</section>
+
+<section class="band" id="test" style="padding-top:0">
+ <div class="in">
+  <h2>Проверьте себя</h2>
+  <p class="lead">Четыре вопроса из практики. Результат: <span class="score" id="score">0 из 4</span></p>
+  <div class="quiz" id="quiz"></div>
+ </div>
+</section>
+
+<footer class="band"><div class="in">
+ <p>Основа материала: Положение Банка России № 448-П от 22.12.2014 об учёте основных средств, нематериальных активов и недвижимости, временно неиспользуемой в основной деятельности; план счетов для кредитных организаций (Положение Банка России № 809-П); МСФО (IAS) 16 «Основные средства». Учебный материал, а не консультация: сроки, лимиты и суммы в примерах условные, конкретные значения банк закрепляет в учётной политике.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- эскизы ---------- */
+const dim=(x1,y1,x2,y2,t,tx,ty)=>`<line class="d" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="d" x1="${x1}" y1="${y1-4}" x2="${x1}" y2="${y1+4}"/><line class="d" x1="${x2}" y1="${y2-4}" x2="${x2}" y2="${y2+4}"/><text x="${tx}" y="${ty}">${t}</text>`;
+const SK={
+bank:()=>`<path class="f" d="M30 60 120 24 210 60Z"/><path d="M30 60 120 24 210 60Z"/><path d="M104 50h32"/><rect x="34" y="60" width="172" height="10"/>${[48,76,104,136,164,192].map(x=>`<rect x="${x-6}" y="70" width="12" height="50"/><path d="M${x-8} 72h16M${x-8} 118h16"/>`).join('')}<rect x="110" y="92" width="20" height="28" class="h"/><rect x="26" y="120" width="188" height="7"/><rect x="20" y="127" width="200" height="7"/>${dim(20,148,220,148,'фасад 42 м',94,144)}`,
+land:()=>`<path class="f" d="M24 112 84 40h132l-60 72Z"/><path d="M24 112 84 40h132l-60 72Z"/>${[0,1,2,3].map(i=>`<path class="h" d="M${54+i*26} 112 ${110+i*26} 40"/>`).join('')}<rect x="104" y="62" width="50" height="26" class="h" transform="skewX(-38) translate(70 0)"/>${[[24,112],[84,40],[216,40],[156,112]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}<text x="168" y="128">кадастровый участок</text><text x="28" y="34">не амортизируется</text>`,
+atm:()=>`<rect x="82" y="14" width="76" height="126" rx="4"/><rect class="f" x="94" y="28" width="52" height="34"/><rect x="94" y="28" width="52" height="34"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${100+c*14}" y="${74+r*10}" width="10" height="6"/>`).join('')).join('')}<path d="M144 76h8M144 86h8"/><rect x="100" y="110" width="40" height="8"/><path d="M82 128h76"/>${dim(176,14,176,140,'',0,0)}<text x="180" y="80">1,7 м</text><text x="20" y="46">экран</text><line class="d" x1="50" y1="43" x2="94" y2="43"/>`,
+vault:()=>`<rect x="52" y="14" width="136" height="132"/><circle class="f" cx="120" cy="80" r="52"/><circle cx="120" cy="80" r="52"/><circle cx="120" cy="80" r="40"/><circle cx="120" cy="80" r="9"/>${[0,60,120].map(a=>`<path d="M${120+38*Math.cos(a*Math.PI/180)} ${80+38*Math.sin(a*Math.PI/180)}L${120-38*Math.cos(a*Math.PI/180)} ${80-38*Math.sin(a*Math.PI/180)}"/>`).join('')}${Array.from({length:12},(_,i)=>`<circle cx="${(120+46*Math.cos(i*Math.PI/6)).toFixed(1)}" cy="${(80+46*Math.sin(i*Math.PI/6)).toFixed(1)}" r="2.2"/>`).join('')}<rect x="44" y="40" width="10" height="18"/><rect x="44" y="102" width="10" height="18"/>${dim(68,152,172,152,'',0,0)}<text x="110" y="148">Ø 2 м</text>`,
+server:()=>`<rect x="78" y="12" width="84" height="134" rx="2"/>${Array.from({length:11},(_,i)=>`<rect x="86" y="${20+i*11}" width="68" height="8"/><circle cx="148" cy="${24+i*11}" r="1.6"/>`).join('')}<rect class="f" x="86" y="20" width="68" height="30"/><path d="M78 146h84"/>${dim(176,12,176,146,'',0,0)}<text x="180" y="82">42U</text><text x="14" y="38">коммутаторы</text><line class="d" x1="72" y1="35" x2="86" y2="35"/>`,
+car:()=>`<path class="f" d="M18 112V54h122V40h40l30 32v40Z"/><path d="M18 112V54h122V40h40l30 32v40Z"/><path d="M146 46h30l22 26h-52Z"/><path d="M140 54v58M30 66h96M30 98h96" class="h"/><circle cx="58" cy="112" r="15"/><circle cx="58" cy="112" r="6"/><circle cx="178" cy="112" r="15"/><circle cx="178" cy="112" r="6"/><path d="M6 127h224"/><text x="34" y="86">бронированный кузов</text><line class="d" x1="18" y1="140" x2="210" y2="140"/><text x="96" y="152">5,6 м</text>`,
+counter:()=>`<rect x="26" y="84" width="188" height="48"/><rect class="h" x="26" y="34" width="188" height="50"/><path d="M26 84h188"/><rect x="40" y="96" width="44" height="22"/><rect x="132" y="66" width="40" height="18"/><path d="M138 66l6-10h20l6 10"/><path d="M120 132v14M40 132v14M200 132v14"/><text x="128" y="58">счётчик банкнот</text><text x="34" y="28">защитное остекление кассы</text>`,
+security:()=>`<path d="M58 146V26"/><path d="M58 30h34"/><path class="f" d="M86 22h44l12 10-12 10H86Z"/><path d="M86 22h44l12 10-12 10H86Z"/><circle cx="138" cy="32" r="4"/><path class="h" d="M142 34 226 132M142 34 150 140"/><path d="M40 146h40"/><path d="M150 140q38 6 76-8" class="h"/><text x="170" y="92">обзор 90°</text><text x="18" y="20">видеонаблюдение</text><rect x="186" y="30" width="34" height="22"/><path d="M194 44h18"/><text x="182" y="66">СКУД</text>`
+};
+const svgOf=(id,cls='sk')=>`<svg class="${cls}" viewBox="0 0 240 160" aria-hidden="true">${SK[id]()}</svg>`;
+
+/* ---------- данные объектов ---------- */
+const A=[
+{id:'bank',s:'Здание',name:'Здания и помещения',acc:'60401',life:'десятки лет; например, 50 лет',
+ d:'Головной офис, дополнительные офисы, операционные кассы. В первоначальную стоимость входят цена, госпошлина за регистрацию права, затраты на доведение до состояния, пригодного к использованию.',
+ n:'Часть здания, которую банк сдаёт в аренду и может продать или сдать отдельно, переводят в недвижимость, временно неиспользуемую в основной деятельности (619).'},
+{id:'land',s:'Земля',name:'Земельные участки',acc:'60404',life:'не ограничен',
+ d:'Участки под зданиями банка учитывают отдельно от построек. Земля не изнашивается, поэтому по ней амортизация не начисляется.',
+ n:'Здание и земля под ним — два разных инвентарных объекта даже при покупке одним договором: цену распределяют между ними.'},
+{id:'atm',s:'Банкомат',name:'Банкоматы и терминалы',acc:'60401',life:'5–7 лет',
+ d:'Банкоматы, информационно-платёжные терминалы. В стоимость входят цена, доставка, монтаж и подключение, без которых устройство не сможет работать.',
+ n:'Банкомат в торговом центре остаётся основным средством банка; плата за место — расход периода.'},
+{id:'vault',s:'Хранилище',name:'Хранилища и сейфовое оборудование',acc:'60401',life:'15–25 лет',
+ d:'Двери хранилищ, бронекамеры, сейфовые ячейки для клиентов, кассовые сейфы.',
+ n:'Если у частей объекта разный срок полезного использования, каждую часть учитывают как отдельный инвентарный объект: например, дверь хранилища отдельно от здания.'},
+{id:'server',s:'Серверы',name:'Вычислительная техника и ЦОД',acc:'60401',life:'3–5 лет',
+ d:'Серверы, системы хранения данных, сетевое оборудование, источники бесперебойного питания.',
+ n:'Автоматизированная банковская система и лицензии на ПО — нематериальные активы (609), даже если работают на этом сервере.'},
+{id:'car',s:'Инкассация',name:'Транспорт и инкассация',acc:'60401',life:'5–7 лет',
+ d:'Инкассаторские бронированные автомобили, служебный транспорт.',
+ n:'Бронирование кузова, выполненное до ввода в эксплуатацию, увеличивает первоначальную стоимость автомобиля.'},
+{id:'counter',s:'Касса',name:'Кассовое оборудование и мебель',acc:'60401 или 610',life:'3–10 лет',
+ d:'Счётчики и сортировщики банкнот, кассовые узлы, защитное остекление, мебель операционного зала.',
+ n:'Предметы дешевле лимита банка учитывают в запасах (610) и списывают в расходы при передаче в эксплуатацию.'},
+{id:'security',s:'Охрана',name:'Системы безопасности',acc:'60401',life:'5–10 лет',
+ d:'Видеонаблюдение, охранная и пожарная сигнализация, системы контроля доступа.',
+ n:'Комплекс предметов, которые выполняют функцию только вместе, учитывают как один инвентарный объект.'}
+];
+const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+const cardHTML=(a,hid)=>`${svgOf(a.id)}<h3 ${hid?`id="${hid}"`:''}>${a.name}</h3><dl class="meta"><dt>Счёт</dt><dd class="num">${a.acc}</dd><dt>Срок службы</dt><dd>${a.life}</dd></dl><p>${a.d}</p><p class="note">${a.n}</p>`;
+
+/* ---------- галерея ---------- */
+$('#grid').innerHTML=A.map(a=>`<button class="gcard" data-id="${a.id}">${svgOf(a.id)}<b>${a.name}</b><small>Счёт ${a.acc} · ${a.life}</small></button>`).join('');
+const dlg=$('#dlg');
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;const a=byId[b.dataset.id];
+ $('#dPic').innerHTML=svgOf(a.id);$('#dTxt').innerHTML=`<button class="x" aria-label="Закрыть">×</button>`+cardHTML(a,'dT').replace(svgOf(a.id),'')+`<p><a href="#model" data-go="${a.id}">Показать на 3D-макете</a></p>`;
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.x'))dlg.close();const g=e.target.closest('[data-go]');if(g){dlg.close();select(g.dataset.go)}});
+
+/* ---------- проверка признания ---------- */
+const P=[
+ {t:'Банкомат',n:'Банкомат с функцией приёма наличных',c:1400000,m:60,u:'own'},
+ {t:'Кресло операциониста',n:'Кресло операциониста',c:18000,m:48,u:'own'},
+ {t:'Этаж, сданный в аренду',n:'Третий этаж здания, сданный арендатору',c:42000000,m:600,u:'rent'},
+ {t:'Квартира по отступному',n:'Квартира, полученная по отступному, на продажу',c:9500000,m:600,u:'sale'},
+ {t:'Лицензия АБС',n:'Лицензия на автоматизированную банковскую систему',c:6000000,m:60,u:'soft'},
+ {t:'Картридж',n:'Картридж для принтера',c:9000,m:6,u:'own'}];
+$('#presets').innerHTML=P.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i?'false':'true'}">${p.t}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=P[b.dataset.i];
+ document.querySelectorAll('#presets .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('#cName').value=p.n;$('#cCost').value=p.c;$('#cTerm').value=p.m;$('#cUse').value=p.u;check()});
+function check(){
+ const cost=+$('#cCost').value||0,lim=+$('#cLim').value||0,term=+$('#cTerm').value||0,u=$('#cUse').value,name=$('#cName').value||'Объект';
+ const ok={phys:u!=='soft',use:u==='own',term:term>12,lim:cost>=lim};
+ document.querySelectorAll('#crit li').forEach(li=>{const v=ok[li.dataset.k];li.className=v?'y':'n';li.querySelector('.ic').textContent=v?'✓':'✕'});
+ let t,acc,w;
+ if(!ok.phys){t='Нематериальный актив';acc='Счёт 609';w='Нет материальной формы. Программы и лицензии учитывают как нематериальные активы и амортизируют отдельно.'}
+ else if(u==='rent'){t='Недвижимость, временно неиспользуемая в основной деятельности';acc='Счёт 619';w='Объект приносит доход от аренды или роста стоимости, а не служит банку. Его оценивают по первоначальной или справедливой стоимости.'}
+ else if(u==='sale'){t='Долгосрочный актив, предназначенный для продажи';acc='Счёт 620';w='Банк планирует продать объект в течение 12 месяцев и ищет покупателя. Если назначение ещё не определено, имущество по отступному сначала учитывают на счёте 621. Амортизация не начисляется.'}
+ else if(!ok.term){t='Не основное средство';acc='Счёт 610 или сразу расходы';w='Срок использования 12 месяцев или меньше. Такие предметы учитывают как запасы и списывают в расходы.'}
+ else if(!ok.lim){t='Запасы';acc='Счёт 610, затем расходы';w=`Стоимость ниже лимита ${rub(lim)}. Объект учитывают в запасах и списывают в расходы при передаче в эксплуатацию.`}
+ else{t='Основное средство';acc='Счёт 60401 (через 60415)';w='Все четыре условия выполнены. Затраты собирают на счёте 60415, при вводе в эксплуатацию переносят на 60401 и начинают амортизацию.'}
+ $('#verdict').innerHTML=`<span style="color:var(--soft);font-size:14px">${esc(name)}</span><b>${t}</b><p style="margin:0">${w}</p><span class="acc">${acc}</span>`}
+$('#chk').addEventListener('input',()=>{document.querySelectorAll('#presets .chip').forEach(c=>c.setAttribute('aria-pressed','false'));check()});
+$('#chk').addEventListener('submit',e=>e.preventDefault());
+check();
+
+/* ---------- жизненный цикл ---------- */
+const S=[
+ {t:'Приобретение',s:'Затраты собираются во вложениях',e:[['60312','30102','Оплата поставщику банкомата со счёта в Банке России'],['60415','60312','Стоимость банкомата отнесена во вложения в приобретение основных средств'],['60415','60312','Доставка и монтаж: затраты увеличивают будущую первоначальную стоимость']]},
+ {t:'Ввод в эксплуатацию',s:'Объект готов к работе',e:[['60401','60415','Банкомат признан основным средством по первоначальной стоимости. Открыта инвентарная карточка.']]},
+ {t:'Амортизация',s:'Ежемесячно, линейным способом',e:[['70606','60414','Начислена амортизация за месяц. Начисление начинается с месяца, следующего за вводом в эксплуатацию.']]},
+ {t:'Переоценка и обесценение',s:'Не реже раза в год — тест',e:[['60401','10601','Дооценка группы при модели учёта по переоценённой стоимости'],['70606','60401','Уценка сверх ранее накопленного прироста относится на расходы'],['70606','60414','Убыток от обесценения, если возмещаемая сумма ниже балансовой стоимости']]},
+ {t:'Выбытие',s:'Продажа или списание',e:[['61209','60401','Списана стоимость выбывающего банкомата'],['60414','61209','Списана накопленная амортизация'],['30102','61209','Получена выручка от покупателя'],['61209','70601','Финансовый результат: доход от выбытия (при убытке — Дт 70606 Кт 61209)']]}
+];
+$('#steps').innerHTML=S.map((s,i)=>`<button role="tab" id="st${i}" aria-selected="${!i}" aria-controls="post" data-i="${i}"><b>${s.t}</b><span>${s.s}</span></button>`).join('');
+const showStep=i=>{document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+ $('#post').setAttribute('aria-labelledby','st'+i);
+ $('#post').innerHTML=S[i].e.map(([d,k,t])=>`<div class="entry"><span class="dk"><small>Дебет</small>${d}</span><span class="dk"><small>Кредит</small>${k}</span><p style="margin:0">${t}</p></div>`).join('')};
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showStep(b.dataset.i)});
+$('#steps').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;const c=+document.activeElement.dataset.i||0;const n=(c+(/Right|Down/.test(e.key)?1:4))%5;$('#st'+n).focus();showStep(n);e.preventDefault()});
+showStep(0);
+
+/* ---------- калькулятор ---------- */
+const AP=[{t:'Банкомат',c:1200000,l:0,m:60},{t:'Сервер ЦОД',c:3200000,l:100000,m:48},{t:'Инкассаторский автомобиль',c:6500000,l:500000,m:60},{t:'Здание отделения',c:180000000,l:0,m:600}];
+$('#aPre').innerHTML=AP.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${!i}">${p.t}</button>`).join('');
+$('#aPre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=AP[b.dataset.i];
+ document.querySelectorAll('#aPre .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('#aCost').value=p.c;$('#aLiq').value=p.l;$('#aTerm').value=p.m;$('#aM').value=Math.round(p.m*.4);calc()});
+const svg=$('#chartSvg');let st={};
+const monthName=(k)=>{const[y,m]=($('#aStart').value||'2026-01').split('-').map(Number);const d=new Date(y,m-1+k,1);return d.toLocaleDateString('ru-RU',{month:'short',year:'numeric'})};
+function calc(){
+ const c=Math.max(0,+$('#aCost').value||0),l=Math.min(c,Math.max(0,+$('#aLiq').value||0)),T=Math.max(13,Math.round(+$('#aTerm').value||13));
+ const r=$('#aM');r.max=T;if(+r.value>T)r.value=T;const k=+r.value;
+ const mon=(c-l)/T;st={c,l,T,k,mon};
+ $('#rMon').innerHTML=`${rub(mon)}<small> в месяц</small>`;$('#rAcc').textContent=rub(mon*k);$('#rRes').textContent=rub(c-mon*k);
+ $('#aMl').textContent=`${k} из ${T} (${monthName(k)})`;
+ $('#jr').innerHTML=`Каждый месяц: <b>Дт 70606 Кт 60414</b> на ${rub(mon)}. Первое начисление — за ${monthName(1)}, последнее — за ${monthName(T)}. Годовая сумма — ${rub(mon*12)}.`;
+ draw()}
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const{c,l,T,k,mon}=st;const narrow=W<520;
+ const L=narrow?8:70,R=12,Tp=14,B=narrow?14:30,w=W-L-R,h=H-Tp-B;const x=m=>L+m/T*w,y=v=>Tp+(1-(c?v/c:0))*h;
+ const fmt=v=>v>=1e6?(v/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн':Math.round(v/1e3)+' тыс';
+ let g='';[0,.25,.5,.75,1].forEach(f=>{const v=c*f;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a3f78"/>`+(narrow?'':`<text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`)});
+ if(!narrow)[0,.5,1].forEach(f=>{const m=Math.round(T*f);g+=`<text x="${x(m)}" y="${H-8}" text-anchor="${f?f<1?'middle':'end':'start'}">${m} мес.</text>`});
+ const a=`M${x(0)} ${y(c)}L${x(T)} ${y(l)}L${x(T)} ${y(0)}L${x(0)} ${y(0)}Z`;
+ const done=`M${x(0)} ${y(c)}L${x(k)} ${y(c-mon*k)}L${x(k)} ${y(0)}L${x(0)} ${y(0)}Z`;
+ svg.innerHTML=g+`<path d="${a}" fill="#1b3a80"/><path d="${done}" fill="#e0115f" opacity=".28"/><path d="M${x(0)} ${y(c)}L${x(T)} ${y(l)}" stroke="#fff" stroke-width="2.5" fill="none"/><line x1="${x(k)}" x2="${x(k)}" y1="${Tp}" y2="${y(0)}" stroke="#e0115f" stroke-width="2"/><circle cx="${x(k)}" cy="${y(c-mon*k)}" r="6" fill="#e0115f" stroke="#fff" stroke-width="2"/>`};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+$('#aForm').addEventListener('input',e=>{if(e.target.id!=='aM')document.querySelectorAll('#aPre .chip').forEach(c=>c.setAttribute('aria-pressed','false'));calc()});
+$('#aForm').addEventListener('submit',e=>e.preventDefault());
+calc();
+
+/* ---------- счета ---------- */
+const ACC=[
+ ['60401','Основные средства (кроме земли)','Первоначальная или переоценённая стоимость зданий, оборудования, транспорта'],
+ ['60404','Земля','Земельные участки, используемые в деятельности банка; без амортизации'],
+ ['60414','Амортизация основных средств','Накопленная амортизация и убытки от обесценения (пассивный)'],
+ ['60415','Вложения в сооружение, создание и приобретение основных средств','Затраты до ввода в эксплуатацию: цена, доставка, монтаж, строительство'],
+ ['60312','Расчёты с поставщиками, подрядчиками и покупателями','Авансы и задолженность перед поставщиками оборудования'],
+ ['10601','Прирост стоимости основных средств при переоценке','Дооценка в составе добавочного капитала'],
+ ['609','Нематериальные активы','Лицензии, программы для ЭВМ, товарные знаки'],
+ ['610','Запасы','Предметы дешевле лимита, материалы, запчасти'],
+ ['619','Недвижимость, временно неиспользуемая в основной деятельности','Здания и земля для аренды или роста стоимости'],
+ ['620','Долгосрочные активы, предназначенные для продажи','Объекты, которые банк продаст в течение 12 месяцев; без амортизации'],
+ ['621','Средства труда, полученные по договорам отступного, залога, назначение которых не определено','Имущество заёмщиков до решения о его использовании'],
+ ['61209','Выбытие (реализация) имущества','Промежуточный счёт для расчёта результата от продажи или списания'],
+ ['70601','Доходы','Доход от выбытия основных средств, дооценка в пределах прошлых уценок'],
+ ['70606','Расходы','Амортизация, уценка, обесценение, убыток от выбытия']];
+const tb=$('#acc tbody');
+const renderAcc=()=>{const q=$('#q').value.trim().toLowerCase();const rows=ACC.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+ tb.innerHTML=rows.map(r=>`<tr class="${q&&r[0].startsWith(q)?'hl':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');$('#empty').hidden=rows.length>0};
+$('#q').addEventListener('input',renderAcc);renderAcc();
+
+/* ---------- тест ---------- */
+const Q=[
+ {q:'Банк купил 20 кресел по 15 000 ₽ при лимите 100 000 ₽. Где их учесть?',o:['Основные средства, 60401','Запасы, 610, затем расходы','Нематериальные активы, 609'],a:1,w:'Каждое кресло — отдельный предмет дешевле лимита, поэтому это запасы. Общая сумма покупки значения не имеет.'},
+ {q:'Начисляется ли амортизация по земельному участку под отделением?',o:['Да, линейным способом','Нет, земля не амортизируется','Только после переоценки'],a:1,w:'Земля не изнашивается. Участок учитывают на счёте 60404 без амортизации.'},
+ {q:'Затраты на банкомат собраны на 60415. Какая проводка при вводе в эксплуатацию?',o:['Дт 60401 Кт 60415','Дт 60415 Кт 60401','Дт 70606 Кт 60415'],a:0,w:'Стоимость переносят из вложений на счёт основных средств, и со следующего месяца начинается амортизация.'},
+ {q:'Банк получил квартиру по отступному и в течение года её продаст, покупатель уже ищется. Что это?',o:['Основное средство','Долгосрочный актив для продажи, 620','Запасы, 610'],a:1,w:'Объект не используется в деятельности банка и будет продан в течение 12 месяцев. Амортизацию по нему не начисляют.'}];
+const ans={};
+$('#quiz').innerHTML=Q.map((x,i)=>`<div class="q"><h3>${x.q}</h3><div class="opts" role="group" aria-label="Варианты ответа">${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><p class="why" id="w${i}" aria-live="polite"></p></div>`).join('');
+$('#quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,j=+b.dataset.j,x=Q[i];
+ b.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.remove('good','bad'));
+ b.classList.add(j===x.a?'good':'bad');if(j!==x.a)b.parentNode.children[x.a].classList.add('good');
+ ans[i]=j===x.a;$('#w'+i).textContent=(j===x.a?'Верно. ':'Неверно. ')+x.w;
+ $('#score').textContent=`${Object.values(ans).filter(Boolean).length} из ${Q.length}`});
+
+/* ---------- 3D-макет ---------- */
+const info=$('#info');let cur='bank';
+function select(id){cur=id;info.innerHTML=cardHTML(byId[id]);document.querySelectorAll('.lab').forEach(l=>l.setAttribute('aria-pressed',l.dataset.id===id));if(window.__sel)window.__sel(id)}
+select('bank');
+const wrap=$('#cv');
+if(!window.THREE||!(()=>{try{const c=document.createElement('canvas');return c.getContext('webgl')||c.getContext('experimental-webgl')}catch(e){return null}})()){
+ $('#nogl').style.display='grid';
+}else{
+ const T3=THREE;
+ const renderer=new T3.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ wrap.prepend(renderer.domElement);
+ const scene=new T3.Scene();
+ const cam=new T3.PerspectiveCamera(38,1,.1,200);
+ scene.add(new T3.HemisphereLight(0xdfe8ff,0x1a2b55,.85));
+ const sun=new T3.DirectionalLight(0xffffff,.85);sun.position.set(10,18,12);scene.add(sun);
+ const groups={},pick=[],lineMats={};let sketch=true;
+ const NAVY=0x0b1f4b;
+ const mk=(id)=>{const g=new T3.Group();g.userData.id=id;scene.add(g);groups[id]=g;lineMats[id]=new T3.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9});return g};
+ const add=(g,geo,col,x,y,z,o={})=>{
+  const vol=new T3.MeshStandardMaterial({color:col,roughness:.7,metalness:o.m||0,emissive:o.e||0,emissiveIntensity:o.e?.8:0});vol.userData.glow=!!o.e;
+  const sk=new T3.MeshBasicMaterial({color:NAVY,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const m=new T3.Mesh(geo,sketch?sk:vol);m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);m.userData={vol,sk,id:g.userData.id};
+  const e=new T3.LineSegments(new T3.EdgesGeometry(geo,28),lineMats[g.userData.id]);m.add(e);g.add(m);pick.push(m);return m};
+ const B=(w,h,d)=>new T3.BoxGeometry(w,h,d),C=(r1,r2,h,s=20)=>new T3.CylinderGeometry(r1,r2,h,s);
+ // земля
+ let g=mk('land');add(g,B(26,.3,18),0x56744f,0,-.15,0);add(g,B(11,.06,6.4),0xc9ccd3,0,.03,1.4);
+ [[-12.5,-8.5],[12.5,-8.5],[-12.5,8.5],[12.5,8.5]].forEach(([x,z])=>add(g,C(.12,.12,1,8),0xffffff,x,.5,z));
+ g.userData.anchor=new T3.Vector3(-10,.6,7);
+ // банк
+ g=mk('bank');g.position.set(0,0,-3);
+ add(g,B(9.2,.3,5.8),0xd9d6cf,0,.15,0);add(g,B(8.8,.3,5.4),0xe3e0d9,0,.45,0);
+ add(g,B(7.6,3.4,4),0xece9e2,0,2.3,-.5);
+ [-3.2,-1.92,-.64,.64,1.92,3.2].forEach(x=>add(g,C(.22,.25,3.2,16),0xf6f4ef,x,2.2,1.9));
+ add(g,B(8.2,.5,5),0xe3e0d9,0,4.05,0);
+ const sh=new T3.Shape();sh.moveTo(-4.1,0);sh.lineTo(4.1,0);sh.lineTo(0,1.4);sh.lineTo(-4.1,0);
+ add(g,new T3.ExtrudeGeometry(sh,{depth:4.8,bevelEnabled:false}),0xcfd3dc,0,4.3,-2.4);
+ add(g,B(1.2,2,.1),0x3c4a6e,0,1.6,1.55);
+ g.userData.anchor=new T3.Vector3(0,6.2,-3);
+ // банкомат
+ g=mk('atm');g.position.set(6,0,2.8);g.rotation.y=-.5;
+ add(g,B(1.1,2.1,.9),0x2a3a66,0,1.05,0);add(g,B(1.15,.5,1.05),0x1d2a4d,0,2.35,0);
+ add(g,B(.72,.46,.04),0x4cc3ff,0,1.55,.46,{e:0x1b7fb8});add(g,B(.5,.22,.16),0x9aa6c4,0,1.08,.5);add(g,B(.6,.06,.06),0x111a33,0,.8,.46);
+ g.userData.anchor=new T3.Vector3(6,2.9,2.8);
+ // хранилище
+ g=mk('vault');g.position.set(-6.8,0,2.2);g.rotation.y=.55;
+ add(g,B(2.8,3,.7),0x6c7690,0,1.5,0,{m:.3});add(g,C(1.05,1.05,.32,40),0xa9b1c4,0,1.5,.5,{r:[Math.PI/2,0,0],m:.6});
+ add(g,C(.24,.24,.3,20),0xd5dae6,0,1.5,.75,{r:[Math.PI/2,0,0],m:.6});
+ [0,Math.PI/3,2*Math.PI/3].forEach(a=>add(g,B(1.5,.08,.08),0xd5dae6,0,1.5,.85,{r:[0,0,a],m:.6}));
+ g.userData.anchor=new T3.Vector3(-6.8,3.6,2.2);
+ // сервер
+ g=mk('server');g.position.set(-2.7,0,4.2);
+ [-.5,.5].forEach(x=>{add(g,B(.9,2.4,1),0x1c2540,x,1.2,0);for(let i=0;i<7;i++)add(g,B(.66,.06,.02),i%3?0x2f6fb0:0x4cc3ff,x,.5+i*.28,.51,{e:i%3?0x0d2d55:0x1b7fb8})});
+ g.userData.anchor=new T3.Vector3(-2.7,2.9,4.2);
+ // инкассация
+ g=mk('car');g.position.set(8.2,0,-3.6);g.rotation.y=-1.1;
+ add(g,B(2.6,1.7,1.7),0xe8ebf1,-.5,1.25,0);add(g,B(1.2,1.25,1.66),0xdfe3ea,1.4,1.03,0);add(g,B(.05,.5,1.4),0x2b3a60,2.02,1.3,0);
+ add(g,B(2.6,.18,1.72),0x1d3c7a,-.5,1.1,0);
+ [[-1.2,.85],[-1.2,-.85],[1.3,.85],[1.3,-.85]].forEach(([x,z])=>add(g,C(.38,.38,.3,20),0x1a1f2b,x,.38,z,{r:[Math.PI/2,0,0]}));
+ g.userData.anchor=new T3.Vector3(8.2,2.7,-3.6);
+ // касса и мебель
+ g=mk('counter');g.position.set(2.4,0,4.6);
+ add(g,B(2.8,1.1,.7),0x8d6e52,0,.55,0);add(g,B(2.8,.7,.05),0xbfe3f5,0,1.45,.3);add(g,B(.5,.3,.4),0x3a4766,-.6,1.25,0);
+ add(g,B(.55,.08,.55),0x2b3a60,.6,.55,-.85);add(g,B(.55,.6,.06),0x2b3a60,.6,.9,-1.1);add(g,C(.05,.05,.5,8),0x9aa6c4,.6,.25,-.85);
+ g.userData.anchor=new T3.Vector3(2.4,2.3,4.6);
+ // безопасность
+ g=mk('security');g.position.set(-9,0,-4.5);
+ add(g,C(.08,.1,3.2,10),0xc9ced9,0,1.6,0);add(g,B(.8,.1,.1),0xc9ced9,.4,3.1,0);add(g,B(.6,.32,.32),0xf2f3f6,.8,2.9,0,{r:[0,.4,-.25]});
+ add(g,B(.5,.9,.3),0x2b3a60,1.6,.45,1.6);
+ g.userData.anchor=new T3.Vector3(-8.6,3.6,-4.5);
+
+ // подписи
+ const labs=$('#labels');
+ labs.innerHTML=A.map(a=>`<button class="lab" data-id="${a.id}" aria-pressed="${a.id===cur}" aria-label="${a.name}">${a.s}</button>`).join('');
+ labs.addEventListener('click',e=>{const b=e.target.closest('.lab');if(b)select(b.dataset.id)});
+ const labEls=[...labs.children];
+
+ // камера
+ let az=.75,el=.62,dist=27,tgt=new T3.Vector3(0,1,0),tgtGoal=tgt.clone(),auto=!reduce;
+ const defaults={az:.75,el:.62,dist:27};
+ const setMode=s=>{sketch=s;$('#mSketch').setAttribute('aria-pressed',s);$('#mVol').setAttribute('aria-pressed',!s);
+  pick.forEach(m=>m.material=s?m.userData.sk:m.userData.vol);paint()};
+ const paint=()=>{for(const id in lineMats){const L=lineMats[id];const on=id===cur;
+  L.color.set(on?0xe0115f:(sketch?0xffffff:0x0b1f4b));L.opacity=on?1:(sketch?.9:.28);
+  groups[id].children.forEach(m=>{const v=m.userData.vol;if(!v||v.userData.glow)return;v.emissive.set(on?0x6a0a30:0);v.emissiveIntensity=on?.45:0})}};
+ window.__sel=id=>{const a=groups[id].userData.anchor;tgtGoal.set(a.x*.6,1,a.z*.6);if(id==='land')tgtGoal.set(0,1,0);paint();if(reduce)tgt.copy(tgtGoal)};
+ window.__sel(cur);
+ $('#mSketch').onclick=()=>setMode(true);$('#mVol').onclick=()=>setMode(false);
+ $('#zIn').onclick=()=>{dist=Math.max(14,dist-4);auto=false};$('#zOut').onclick=()=>{dist=Math.min(50,dist+4);auto=false};
+ $('#reset').onclick=()=>{({az,el,dist}=defaults);tgtGoal.set(0,1,0)};
+
+ const cv=renderer.domElement;let down=null;
+ wrap.addEventListener('pointerenter',()=>auto=false);wrap.addEventListener('focusin',()=>auto=false);
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,az,el,moved:false};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>5){down.moved=true;auto=false}
+  az=down.az-dx*.008;if(e.pointerType==='mouse')el=Math.min(1.35,Math.max(.2,down.el+dy*.006))});
+ const ray=new T3.Raycaster(),v2=new T3.Vector2();
+ cv.addEventListener('pointerup',e=>{if(down&&!down.moved){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(v2,cam);const h=ray.intersectObjects(pick,false)[0];if(h)select(h.object.userData.id)}down=null});
+ cv.addEventListener('pointercancel',()=>down=null);
+
+ const size=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const p=innerWidth>900?Math.min(384,w*.42):0;if(p)cam.setViewOffset(w+p,h,p,0,w,h);else cam.clearViewOffset();cam.aspect=(w+p)/h;cam.updateProjectionMatrix();
+  defaults.dist=w<600?36:w<900?32:27};
+ const ro3=new ResizeObserver(()=>{size();if(dist<defaults.dist&&!down)dist=defaults.dist});ro3.observe(wrap);size();dist=defaults.dist;
+ let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(wrap);
+ const pv=new T3.Vector3();
+ const loop=()=>{requestAnimationFrame(loop);if(!vis)return;
+  if(auto)az+=.0012;tgt.lerp(tgtGoal,.06);
+  cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);
+  renderer.render(scene,cam);
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  labEls.forEach(l=>{pv.copy(groups[l.dataset.id].userData.anchor).project(cam);
+   const x=(pv.x+1)/2*w,y=(1-pv.y)/2*h;l.style.left=x+'px';l.style.top=(y-10)+'px';l.style.visibility=pv.z<1&&x>40&&x<w-40?'visible':'hidden'})};
+ loop();
+}
+}
+</script>
+</body>
+</html>

@@ -76,6 +76,15 @@ nav.top a:hover{color:var(--gold)}
  background:rgba(6,18,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(240,181,82,.28);border-radius:10px;
  padding:20px 22px;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .card3d .sk{color:#9fe3e1;height:120px;width:100%;margin:-4px 0 8px}
+.ph{margin:-4px 0 14px;border-radius:8px;overflow:hidden;background:#05161c}
+.ph img{display:block;width:100%;height:200px;object-fit:cover;filter:saturate(.92) contrast(1.04)}
+.ph figcaption{font-size:12px;line-height:1.35;color:var(--soft);padding:7px 10px 8px}
+.ph figcaption a{color:inherit}
+.card3d>*{animation:fadein .6s ease both}
+.title{transition:opacity .8s ease,transform .8s ease}
+.hero.focus .title{opacity:0;transform:translateY(12px)}
+.hero.focus .lab:not([aria-pressed=true]){opacity:.5}
+.peek{display:none}
 .card3d h3{margin-bottom:6px;font:400 26px/1.1 Forum,Georgia,serif;color:#f8f1e3}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line);font-size:14px}
 .meta dt{color:var(--soft)}.meta dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
@@ -84,6 +93,10 @@ nav.top a:hover{color:var(--gold)}
 .card3d{transition:opacity 1.2s ease .3s,transform 1.2s ease .3s}.hero:not(.open) .card3d{opacity:0;transform:translateX(24px)}
 .nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#dce6e6;z-index:3}
 @media(max-width:600px){.seg button,.tb{padding:0 12px}.tools{left:12px;top:12px;flex-wrap:nowrap}.rl{display:none}#reset::before{content:'↺';font-size:18px}}
+@media(max-width:900px){.hero.focus .peek{display:flex}.peek{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;gap:12px;align-items:center;background:rgba(6,18,24,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(240,181,82,.35);border-radius:10px;padding:8px;animation:fadein .5s ease both}
+ .peek img{width:88px;height:66px;object-fit:cover;border-radius:6px;flex:none}
+ .peek b{display:block;font:400 20px/1.1 Forum,Georgia,serif;color:#f8f1e3;margin-bottom:4px}
+ .peek a{font-size:14px;font-weight:600}}
 @media(max-width:900px){.hero{height:auto;overflow:visible;padding-bottom:24px}.stage{position:relative;height:min(86vh,680px);overflow:hidden}
  .title{max-width:none;right:16px;bottom:28px}.title p{display:none}
  .card3d{position:relative;inset:auto;width:auto;margin:16px max(5vw,16px) 0;box-shadow:none}.hint{display:none}}
@@ -131,6 +144,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 .dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
 .dlg .pic{background:linear-gradient(rgba(63,193,192,.12) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(63,193,192,.12) 1px,transparent 1px) 0 0/20px 20px,#05161c;color:#9fe3e1;padding:22px;display:grid;place-items:center;filter:drop-shadow(0 0 8px rgba(95,214,211,.3))}
 .dlg .pic svg{width:100%;height:auto;max-height:260px}
+.dlg .pic{align-content:start;gap:14px}.dlg .pic .ph{width:100%;margin:0;filter:none}.dlg .pic .ph figcaption{color:#93a9ad}
 .dlg .txt{padding:24px 26px}
 .dlg h3{font:400 28px/1.1 Forum,Georgia,serif;color:#f8f1e3;margin-bottom:6px}
 .x{float:right;border:1px solid var(--line);background:transparent;border-radius:8px;width:44px;height:44px;cursor:pointer;font-size:20px;margin:-8px -10px 0 8px}
@@ -205,15 +219,16 @@ footer p{max-width:90ch}
    <button class="tb" id="zIn" aria-label="Приблизить">+</button>
    <button class="tb" id="zOut" aria-label="Отдалить">−</button>
    <button class="tb" id="reset" aria-label="Сбросить вид"><span class="rl">Сбросить</span></button>
-   <span class="hint">Перетащите сцену, чтобы повернуть её</span>
+   <span class="hint">Нажмите на объект, чтобы приблизить его</span>
   </div>
   <div class="labels" id="labels"></div>
   <div class="title">
    <h1>Основные средства</h1>
    <div class="sub">коммерческого банка Узбекистана</div>
-   <p>Здания, земля, банкоматы, хранилища, серверы и инкассация — всё, чем банк работает годами. Учёт по плану счетов ЦБ Республики Узбекистан и МСФО. Нажмите на объект сцены, чтобы открыть его карточку.</p>
+   <p>Здания, земля, банкоматы, хранилища, серверы и инкассация — всё, чем банк работает годами. Учёт по плану счетов ЦБ Республики Узбекистан и МСФО. Нажмите на объект сцены — камера подлетит к нему и откроет фото и описание.</p>
   </div>
   <div class="nogl" id="nogl"><p>3D-сцена не загрузилась в этом браузере. Карточки объектов доступны в разделе «Группы основных средств» ниже.</p></div>
+  <div class="peek" id="peek" aria-hidden="true"></div>
   <div class="bar t"></div><div class="bar b"></div>
  </div>
  <aside class="card3d" id="info" aria-live="polite"></aside>
@@ -349,39 +364,40 @@ const svgOf=(id,cls='sk')=>`<svg class="${cls}" viewBox="0 0 240 160" aria-hidde
 
 /* ---------- данные объектов ---------- */
 const A=[
-{id:'bank',s:'Здание',name:'Здания и сооружения',acc:'16509',dep:'16511',exp:'56602',life:'десятки лет; например, 50 лет',
+{id:'bank',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Milliy_Bank_Qarshi.jpg/960px-Milliy_Bank_Qarshi.jpg',p:'https://commons.wikimedia.org/wiki/File:Milliy_Bank_Qarshi.jpg',t:'Отделение Национального банка Узбекистана в Карши',a:'Shoxrux Daminov',l:'CC BY-SA 4.0'},s:'Здание',name:'Здания и сооружения',acc:'16509',dep:'16511',exp:'56602',life:'десятки лет; например, 50 лет',
  d:'Головной офис, филиалы, мини-банки. В первоначальную стоимость входят цена, затраты на государственную регистрацию прав и доведение здания до состояния, пригодного к использованию. Строящееся здание до ввода учитывают как незавершённое строительство (16505).',
  n:'Отделение в арендованном помещении: ремонт и улучшения учитывают как право аренды и улучшения объекта (16515), износ — на 16519.'},
-{id:'land',s:'Земля',name:'Земельные участки',acc:'16501',dep:'—',exp:'—',life:'не ограничен',
+{id:'land',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Plot_of_land_on_the_Rzodkiewki_prepared_for_construction_development%2C_Warsaw%2C_2.jpg/960px-Plot_of_land_on_the_Rzodkiewki_prepared_for_construction_development%2C_Warsaw%2C_2.jpg',p:'https://commons.wikimedia.org/wiki/File:Plot_of_land_on_the_Rzodkiewki_prepared_for_construction_development,_Warsaw,_2.jpg',t:'Участок, подготовленный под застройку',a:'Wistula',l:'CC BY-SA 4.0'},s:'Земля',name:'Земельные участки',acc:'16501',dep:'—',exp:'—',life:'не ограничен',
  d:'Участок, принадлежащий банку на праве собственности, учитывают отдельно от здания. Земля не изнашивается, поэтому контр-счёта износа для неё в плане счетов нет.',
  n:'Земли несельскохозяйственного назначения в Узбекистане можно приватизировать. Участок, который банку не принадлежит, а предоставлен в пользование или аренду, на 16501 не учитывают.'},
-{id:'atm',s:'Банкомат',name:'Банкоматы и платёжные терминалы',acc:'16541',dep:'16543',exp:'56616',life:'5–7 лет',
+{id:'atm',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Uzum_Bank_ATM.jpg/960px-Uzum_Bank_ATM.jpg',p:'https://commons.wikimedia.org/wiki/File:Uzum_Bank_ATM.jpg',t:'Банкоматы Uzum Bank',a:'Прикли',l:'CC BY 4.0'},s:'Банкомат',name:'Банкоматы и платёжные терминалы',acc:'16541',dep:'16543',exp:'56616',life:'5–7 лет',
  d:'Для оборудования, через которое идут расчёты платёжными картами, в плане счетов есть отдельный счёт: банкоматы, инфокиоски, POS-терминалы. В стоимость входят цена, доставка, монтаж и подключение к процессингу.',
  n:'Купленный, но ещё не установленный банкомат лежит на счёте «основные средства на складе» (16561).'},
-{id:'vault',s:'Хранилище',name:'Хранилища и сейфовое оборудование',acc:'16535 или 16509',dep:'16539 или 16511',exp:'56614',life:'15–25 лет',
+{id:'vault',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Porta_caveau_banca_-_Bank_vault_door_-_1967.png/960px-Porta_caveau_banca_-_Bank_vault_door_-_1967.png',p:'https://commons.wikimedia.org/wiki/File:Porta_caveau_banca_-_Bank_vault_door_-_1967.png',t:'Дверь банковского хранилища, 1967 год',a:'Aldo Moisio',l:'общественное достояние'},s:'Хранилище',name:'Хранилища и сейфовое оборудование',acc:'16535 или 16509',dep:'16539 или 16511',exp:'56614',life:'15–25 лет',
  d:'Двери хранилищ, бронекамеры, сейфовые ячейки, кассовые сейфы. Отдельное оборудование — в составе мебели, приспособлений и оборудования (16535); встроенное хранилище может входить в стоимость здания.',
  n:'По IAS 16 существенные части объекта с разным сроком службы амортизируют раздельно: дверь хранилища можно учитывать отдельно от здания.'},
-{id:'server',s:'Серверы',name:'Вычислительная техника и ЦОД',acc:'16535 или 16591',dep:'16539 или 16593',exp:'56614',life:'3–5 лет',
+{id:'server',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/A_view_of_the_server_room_at_The_National_Archives.jpg/960px-A_view_of_the_server_room_at_The_National_Archives.jpg',p:'https://commons.wikimedia.org/wiki/File:A_view_of_the_server_room_at_The_National_Archives.jpg',t:'Серверная комната центра обработки данных',a:'The National Archives (UK)',l:'CC BY 3.0'},s:'Серверы',name:'Вычислительная техника и ЦОД',acc:'16535 или 16591',dep:'16539 или 16593',exp:'56614',life:'3–5 лет',
  d:'Серверы, системы хранения данных, сетевое оборудование, ИБП. Отдельного счёта для компьютеров в плане нет: банк относит их к оборудованию (16535) или прочим основным средствам (16591) по учётной политике.',
  n:'Автоматизированная банковская система и лицензии — нематериальные активы (16601, износ 16605), даже если работают на этом сервере.'},
-{id:'car',s:'Инкассация',name:'Транспорт и инкассация',acc:'16529',dep:'16531',exp:'56610',life:'5–7 лет',
+{id:'car',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Ford_Transit_CIT_van_of_Oshchadbank%2C_2020.02.07.jpg/960px-Ford_Transit_CIT_van_of_Oshchadbank%2C_2020.02.07.jpg',p:'https://commons.wikimedia.org/wiki/File:Ford_Transit_CIT_van_of_Oshchadbank,_2020.02.07.jpg',t:'Инкассаторский автомобиль на базе Ford Transit',a:'VileGecko',l:'CC BY-SA 4.0'},s:'Инкассация',name:'Транспорт и инкассация',acc:'16529',dep:'16531',exp:'56610',life:'5–7 лет',
  d:'Инкассаторские бронированные автомобили и служебный транспорт.',
  n:'Бронирование кузова, выполненное до ввода в эксплуатацию, увеличивает первоначальную стоимость автомобиля.'},
-{id:'counter',s:'Касса',name:'Кассовое оборудование и мебель',acc:'16535 или 19921',dep:'16539',exp:'56614',life:'3–10 лет',
+{id:'counter',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Magner_35S.jpg/960px-Magner_35S.jpg',p:'https://commons.wikimedia.org/wiki/File:Magner_35S.jpg',t:'Счётчик банкнот Magner 35S',a:'MSDN.WhiteKnight',l:'CC0'},s:'Касса',name:'Кассовое оборудование и мебель',acc:'16535 или 19921',dep:'16539',exp:'56614',life:'3–10 лет',
  d:'Счётчики и сортировщики банкнот, кассовые кабины, защитное остекление, мебель операционного зала.',
  n:'Предметы дешевле порога банка учитывают как малоценные и быстроизнашивающиеся предметы (19921) и списывают в расходы при выдаче в эксплуатацию.'},
-{id:'security',s:'Охрана',name:'Системы безопасности',acc:'16535 или 16591',dep:'16539 или 16593',exp:'56614',life:'5–10 лет',
+{id:'security',ph:{u:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/CCTV_camera_in_Poland_%281%29.jpg/960px-CCTV_camera_in_Poland_%281%29.jpg',p:'https://commons.wikimedia.org/wiki/File:CCTV_camera_in_Poland_(1).jpg',t:'Камера видеонаблюдения',a:'MichalPL',l:'CC BY-SA 4.0'},s:'Охрана',name:'Системы безопасности',acc:'16535 или 16591',dep:'16539 или 16593',exp:'56614',life:'5–10 лет',
  d:'Видеонаблюдение, охранная и пожарная сигнализация, системы контроля доступа.',
  n:'Комплекс устройств, которые работают только вместе, учитывают как один объект.'}
 ];
 const byId=Object.fromEntries(A.map(a=>[a.id,a]));
-const cardHTML=(a,hid)=>`${svgOf(a.id)}<h3 ${hid?`id="${hid}"`:''}>${a.name}</h3><dl class="meta"><dt>Счёт</dt><dd>${a.acc}</dd><dt>Износ</dt><dd>${a.dep}</dd><dt>Расход</dt><dd>${a.exp}</dd><dt>Срок службы</dt><dd>${a.life}</dd></dl><p>${a.d}</p><p class="note">${a.n}</p>`;
+const photoHTML=a=>`<figure class="ph"><img src="${a.ph.u}" alt="${a.ph.t}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${a.ph.t}. Фото: <a href="${a.ph.p}" target="_blank" rel="noopener">${a.ph.a}</a>, ${a.ph.l}</figcaption></figure>`;
+const cardHTML=(a,hid,pic=true)=>`${pic?photoHTML(a):''}<h3 ${hid?`id="${hid}"`:''}>${a.name}</h3><dl class="meta"><dt>Счёт</dt><dd>${a.acc}</dd><dt>Износ</dt><dd>${a.dep}</dd><dt>Расход</dt><dd>${a.exp}</dd><dt>Срок службы</dt><dd>${a.life}</dd></dl><p>${a.d}</p><p class="note">${a.n}</p>`;
 
 /* ---------- галерея ---------- */
 $('#grid').innerHTML=A.map(a=>`<button class="gcard" data-id="${a.id}">${svgOf(a.id)}<b>${a.name}</b><small>Счёт ${a.acc}, срок ${a.life}</small></button>`).join('');
 const dlg=$('#dlg');
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;const a=byId[b.dataset.id];
- $('#dPic').innerHTML=svgOf(a.id);$('#dTxt').innerHTML=`<button class="x" aria-label="Закрыть">×</button>`+cardHTML(a,'dT').replace(svgOf(a.id),'')+`<p><a href="#model" data-go="${a.id}">Показать на 3D-макете</a></p>`;
+ $('#dPic').innerHTML=photoHTML(a)+svgOf(a.id);$('#dTxt').innerHTML=`<button class="x" aria-label="Закрыть">×</button>`+cardHTML(a,'dT',false)+`<p><a href="#model" data-go="${a.id}">Показать на 3D-макете</a></p>`;
  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.x'))dlg.close();const g=e.target.closest('[data-go]');if(g){dlg.close();select(g.dataset.go,true)}});
 
@@ -504,7 +520,9 @@ $('#quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)r
 
 /* ---------- 3D-сцена ---------- */
 const info=$('#info'),hero=$('#model');let cur='bank';
-function select(id,user){cur=id;info.innerHTML=cardHTML(byId[id]);document.querySelectorAll('.lab').forEach(l=>l.setAttribute('aria-pressed',l.dataset.id===id));if(window.__sel)window.__sel(id,user)}
+function select(id,user){cur=id;const a=byId[id];info.innerHTML=cardHTML(a);
+ $('#peek').innerHTML=`<img src="${a.ph.u}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div><b>${a.name}</b><a href="#info">Фото и описание ↓</a></div>`;
+ if(user)hero.classList.toggle('focus',id!=='land');document.querySelectorAll('.lab').forEach(l=>l.setAttribute('aria-pressed',l.dataset.id===id));if(window.__sel)window.__sel(id,user)}
 select('bank');
 const wrap=$('#cv');
 const hasGL=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}})();
@@ -637,22 +655,31 @@ else{
 
  // камера
  const D={az:.75,el:.56,dist:32};
- let az=D.az,el=D.el,dist=D.dist,distGoal=D.dist,auto=!reduce;
- const tgt=new T3.Vector3(0,1,0),tgtGoal=new T3.Vector3(0,1,0);
+ let az=D.az,el=D.el,dist=D.dist,distGoal=D.dist,auto=!reduce,fly=null;
+ // перелёт камеры дугой над сценой, чтобы не проходить сквозь здания
+ const flyTo=(a2,e2,d2,t2)=>{tgtGoal.copy(t2);distGoal=d2;
+  if(reduce){az=a2;el=e2;dist=d2;tgt.copy(t2);return}
+  fly={t0:performance.now(),dur:2000,a1:az,e1:el,d1:dist,t1:tgt.clone(),da:Math.atan2(Math.sin(a2-az),Math.cos(a2-az)),e2,d2,t2:t2.clone()}};
+ // ракурсы крупного плана: угол, наклон, дистанция, высота точки взгляда
+ const V={bank:{az:.32,el:.3,d:17,y:2.6},atm:{az:-.9,el:.32,d:8,y:1.3},vault:{az:.7,el:.2,d:8.5,y:1.6},server:{az:.15,el:.24,d:7.5,y:1.3},car:{az:1,el:.22,d:10,y:1.1},counter:{az:.3,el:.34,d:7.5,y:1},security:{az:2.2,el:.2,d:6.5,y:2.3}};
+ const tgt=new T3.Vector3(0,1,0),tgtGoal=new T3.Vector3(0,1,0),home=new T3.Vector3(0,1,0);
  let intro=reduce?null:{t0:0,dur:7200};
  const endIntro=()=>{if(intro){intro=null;distGoal=dist}hero.classList.add('open')};
  if(!intro)hero.classList.add('open');
- window.__sel=(id,user)=>{const a=groups[id].userData.anchor;
-  if(id==='land'){tgtGoal.set(0,1,0);if(user)distGoal=D.dist}else{tgtGoal.set(a.x*.8,1.3,a.z*.8);if(user)distGoal=D.dist*.7}
-  if(user){endIntro();auto=false}paint();if(reduce){tgt.copy(tgtGoal);dist=distGoal}};
+ window.__sel=(id,user)=>{
+  if(user){endIntro();auto=false;const v=V[id],sc=innerWidth<600?2.1:innerWidth<900?1.4:1;
+   if(v){const p=groups[id].position;flyTo(v.az,v.el,v.d*sc,new T3.Vector3(p.x,v.y,p.z))}
+   else flyTo(D.az,D.el,D.dist,home)}
+  paint()};
  setMode(true);window.__sel(cur);
  $('#mCine').onclick=()=>setMode(true);$('#mPlan').onclick=()=>setMode(false);
- $('#zIn').onclick=()=>{endIntro();distGoal=Math.max(12,distGoal-4);auto=false};$('#zOut').onclick=()=>{endIntro();distGoal=Math.min(50,distGoal+4);auto=false};
- $('#reset').onclick=()=>{endIntro();az=D.az;el=D.el;distGoal=D.dist;tgtGoal.set(0,1,0)};
+ $('#zIn').onclick=()=>{endIntro();fly=null;distGoal=Math.max(5,distGoal-4);auto=false};$('#zOut').onclick=()=>{endIntro();fly=null;distGoal=Math.min(50,distGoal+4);auto=false};
+ $('#reset').onclick=()=>{endIntro();hero.classList.remove('focus');flyTo(D.az,D.el,D.dist,home)};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hero.classList.contains('focus')&&!dlg.open)$('#reset').click()});
 
  const cv=renderer.domElement;let down=null;
  wrap.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')auto=false});wrap.addEventListener('focusin',()=>auto=false);
- cv.addEventListener('pointerdown',e=>{endIntro();down={x:e.clientX,y:e.clientY,az,el,moved:false};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointerdown',e=>{endIntro();if(fly){tgtGoal.copy(tgt);distGoal=dist;fly=null}down={x:e.clientX,y:e.clientY,az,el,moved:false};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>5){down.moved=true;auto=false}
   az=down.az-dx*.008;if(e.pointerType==='mouse')el=Math.min(1.35,Math.max(.12,down.el+dy*.006))});
  const ray=new T3.Raycaster(),v2=new T3.Vector2();
@@ -666,11 +693,13 @@ else{
  let titleBox={l:0,t:0,r:0,b:0};const ro3=new ResizeObserver(size);ro3.observe(wrap);size();if(!intro){dist=distGoal=D.dist}
  let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(wrap);
  const pv=new T3.Vector3(),ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t;
- const start=new T3.Vector3(5.6,1.4,2.8),home=new T3.Vector3(0,1,0);
+ const start=new T3.Vector3(5.6,1.4,2.8);
  const clock=new T3.Clock();
  const loop=()=>{requestAnimationFrame(loop);if(!vis)return;const t=clock.getElapsedTime(),now=performance.now();
   if(intro){if(!intro.t0)intro.t0=now;const p=Math.min(1,(now-intro.t0)/intro.dur),e=ease(p);
    az=lerp(2.5,D.az,e);el=lerp(.07,D.el,e);dist=lerp(6.5,D.dist,e);tgt.lerpVectors(start,home,e);if(p>=1){endIntro()}}
+  else if(fly){const p=Math.min(1,(now-fly.t0)/fly.dur),e=ease(p),arc=Math.sin(Math.PI*p);
+   az=fly.a1+fly.da*e;el=lerp(fly.e1,fly.e2,e)+.42*arc;dist=lerp(fly.d1,fly.d2,e)+6*arc;tgt.lerpVectors(fly.t1,fly.t2,e);if(p>=1)fly=null}
   else{if(auto)az+=.0011;tgt.lerp(tgtGoal,reduce?1:.05);dist=lerp(dist,distGoal,reduce?1:.06)}
   cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);
   if(cinema&&!reduce){beams.forEach(m=>{m.rotation.z=Math.sin(t*.32+m.userData.ph)*.42;m.rotation.x=-.18+Math.cos(t*.23+m.userData.ph)*.16});

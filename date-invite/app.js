@@ -1,0 +1,577 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { annotate } from 'rough-notation';
+import { MODELS } from './objects.js';
+import { createBackground } from './bg.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const params = new URLSearchParams(location.search);
+const FROM = (params.get('from') || '').trim().slice(0, 30);
+const TO = (params.get('to') || '').trim().slice(0, 30);
+
+/* ================= данные ================= */
+const STEPS = [
+  {
+    id: 'place', label: 'Куда', icon: '📍', face: 'joy', bubble: 'Ура-а-а! 💗',
+    title: 'Отлично! 🥰<br>Куда <em>пойдём</em>?', sub: 'Выбирай, я подстроюсь',
+    options: [
+      { e: '🎬', t: 'Кино', m: 'popcorn', say: 'Чур, последний ряд 😏' },
+      { e: '🍸', t: 'Бар', m: 'cocktail', say: 'Коктейльчик? 🍹' },
+      { e: '🎮', t: 'PlayStation', m: 'gamepad', say: 'Проигравший платит 😈' },
+      { e: '🌳', t: 'Прогулка', m: 'tree', say: 'Закат и кофе с собой ☕' },
+      { e: '🎳', t: 'Боулинг', m: 'bowling', say: 'Страйк — и ты моя 🎳' },
+      { e: '🎤', t: 'Караоке', m: 'mic', say: 'Споём дуэтом? 🎶' },
+    ],
+  },
+  {
+    id: 'food', label: 'Едим', icon: '🍽️', face: 'think', bubble: 'Хмм… 🤔',
+    title: 'А что ты <em>предпочтёшь</em> поесть?', sub: 'Самый важный вопрос вечера',
+    options: [
+      { e: '🍕', t: 'Пицца', m: 'pizza', say: 'Пепперони — классика 🍕' },
+      { e: '🍔', t: 'Бургеры', m: 'burger', say: 'С двойным сыром! 🧀' },
+      { e: '🥪', t: 'Клаб-сэндвич', m: 'club', say: 'Элегантно 😌' },
+      { e: '🍣', t: 'Суши', m: 'sushi', say: 'Палочки наготове 🥢' },
+      { e: '🍝', t: 'Паста', m: 'pasta', say: 'Как в кино про собачек 🍝' },
+      { e: '🌯', t: 'Шаурма', m: 'shawarma', say: 'Честный выбор 😎' },
+    ],
+  },
+  {
+    id: 'dessert', label: 'Десерт', icon: '🍰', face: 'love', bubble: 'Сладкоежка? 😋',
+    title: 'А на <em>десерт</em>?', sub: 'Без сладкого свидание не считается',
+    options: [
+      { e: '🍦', t: 'Мороженое', m: 'icecream', say: 'Три шарика! 🍦' },
+      { e: '🍩', t: 'Пончики', m: 'donut', say: 'С посыпкой 🌈' },
+      { e: '🍰', t: 'Чизкейк', m: 'cheesecake', say: 'Нью-Йорк, детка 🗽' },
+      { e: '💗', t: 'Ты и так сладкая', m: 'heart', say: 'Всё, я покраснел 😳' },
+    ],
+  },
+  {
+    id: 'ride', label: 'Дорога', icon: '🚕', face: 'cool', bubble: 'Подготовил варианты 😎', list: true,
+    title: 'Как <em>поедем</em>?', sub: 'Выбирай, как тебе комфортнее',
+    options: [
+      { e: '🚕', t: 'Закажешь Комфорт+', say: 'Только лучшее 🚕' },
+      { e: '🚗', t: 'Заберёшь меня сам', say: 'Буду у подъезда 🚗' },
+      { e: '🫶', t: 'Пойдём пешком за ручку', say: 'Самый романтичный 🫶' },
+    ],
+  },
+  {
+    id: 'pay', label: 'Платит', icon: '💸', face: 'shock', bubble: 'Ну-у… 👀', list: true, auto: true,
+    title: 'Важный момент 🤔<br>А кто <em>платит</em>?', sub: 'Вариантов, конечно, много…',
+    options: [{ e: '😌', t: 'Конечно, ты — ты же пригласил!', v: 'ты, конечно 😌', say: 'Справедливо 😅' }],
+  },
+  { id: 'when', label: 'Когда', icon: '🗓️', face: 'happy', bubble: 'Уже считаю часы ⏳', kind: 'when', title: 'Когда <em>встречаемся</em>?', sub: 'Выбери день и время' },
+  { id: 'love', label: 'Жду', icon: '💘', face: 'think', bubble: 'Честно-честно? 👀', kind: 'slider', title: 'И последний вопрос… 😏<br>Насколько ты <em>ждёшь</em> нашу встречу?', sub: 'Тяни сердечко' },
+];
+const DAYS = ['Сегодня', 'Завтра', 'В пятницу', 'В субботу', 'В воскресенье'];
+const TIMES = ['18:00', '19:00', '20:00', '21:00'];
+const NO_LINES = ['Не-а 😏', 'Мимо!', 'Попробуй ещё 😜', 'Кнопка устала…', 'Ладно, жми 😈'];
+
+const answers = {};
+let stepIndex = -1;
+let annotation = null;
+
+/* ================= фон и 3D ================= */
+const bg = createBackground($('#bg'));
+
+const hero = $('#hero');
+const modelBox = $('#modelBox');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+modelBox.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight('#ffffff', '#ffb6c9', 2.4));
+const key = new THREE.DirectionalLight('#ffffff', 2.4);
+key.position.set(3, 6, 5);
+scene.add(key);
+const rim = new THREE.PointLight('#ff6fa0', 30, 20);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+camera.position.set(0, 2.2, 6.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableZoom = false;
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotateSpeed = 3;
+controls.target.set(0, 0, 0);
+
+const cache = new Map();
+function getModel(key) {
+  if (!cache.has(key)) {
+    const obj = MODELS[key]();
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const holder = new THREE.Group();
+    obj.position.sub(center);
+    holder.add(obj);
+    holder.scale.setScalar(2.7 / Math.max(size.x, size.y, size.z));
+    holder.userData.tick = obj.userData.tick;
+    holder.userData.base = holder.scale.x;
+    cache.set(key, holder);
+  }
+  return cache.get(key);
+}
+
+let current = null;
+let popT = 1;
+function showModel(key) {
+  if (current) scene.remove(current);
+  if (!key) { hero.classList.remove('has-model'); current = null; return; }
+  current = getModel(key);
+  current.rotation.set(0, 0, 0);
+  scene.add(current);
+  popT = 0;
+  hero.classList.add('has-model');
+}
+
+function resizeHero() {
+  const r = modelBox.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resizeHero).observe(modelBox);
+
+const clock = new THREE.Clock();
+(function loop() {
+  const t = clock.getElapsedTime();
+  if (current) {
+    popT = Math.min(1, popT + 0.045);
+    const e = 1 - Math.pow(1 - popT, 3) * Math.cos(popT * 6); // упругое появление
+    current.scale.setScalar(current.userData.base * Math.max(0.01, e));
+    current.position.y = Math.sin(t * 2) * 0.06;
+    current.userData.tick?.(t);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+})();
+
+// 3D-превью для карточек: рендерим каждую модель в картинку
+const thumbs = new Map();
+function makeThumbs() {
+  const tr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  tr.setPixelRatio(1);
+  tr.setSize(300, 240);
+  tr.outputColorSpace = THREE.SRGBColorSpace;
+  tr.toneMapping = THREE.ACESFilmicToneMapping;
+  const ts = new THREE.Scene();
+  ts.add(new THREE.HemisphereLight('#ffffff', '#ffb6c9', 2.4));
+  const k = new THREE.DirectionalLight('#ffffff', 2.4);
+  k.position.set(3, 6, 5);
+  ts.add(k);
+  const tc = new THREE.PerspectiveCamera(34, 300 / 240, 0.1, 100);
+  tc.position.set(0, 2.4, 6.2);
+  tc.lookAt(0, 0, 0);
+  const keys = new Set(STEPS.flatMap((s) => (s.options || []).map((o) => o.m).filter(Boolean)));
+  keys.forEach((key) => {
+    const m = getModel(key);
+    m.scale.setScalar(m.userData.base);
+    m.rotation.set(0, -0.5, 0);
+    ts.add(m);
+    tr.render(ts, tc);
+    thumbs.set(key, tr.domElement.toDataURL('image/png'));
+    ts.remove(m);
+  });
+  tr.dispose();
+}
+try { makeThumbs(); } catch (e) { console.warn('3D thumbs failed', e); }
+
+/* ================= персонаж ================= */
+const mascot = $('#mascot');
+(function buildFluff() {
+  const g = $('#fluff');
+  const ns = 'http://www.w3.org/2000/svg';
+  const add = (cx, cy, r) => {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+    c.setAttribute('fill', 'url(#mb)');
+    g.appendChild(c);
+  };
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    add(100 + Math.cos(a) * 54, 116 + Math.sin(a) * 50, 15);
+  }
+  add(100, 116, 58);
+})();
+function face(f) { mascot.setAttribute('class', `mascot face-${f}`); }
+let bubbleTimer;
+function say(text, ms = 2600) {
+  const b = $('#bubble');
+  b.textContent = text;
+  b.classList.add('show');
+  clearTimeout(bubbleTimer);
+  if (ms) bubbleTimer = setTimeout(() => b.classList.remove('show'), ms);
+}
+
+/* ================= утилиты ================= */
+function confetti(n = 40, set = ['💖', '💗', '💕', '✨', '🌸', '💘']) {
+  const box = $('#confetti');
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'bit';
+    s.textContent = set[i % set.length];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = 16 + Math.random() * 22 + 'px';
+    s.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+    s.style.setProperty('--rot', (Math.random() - 0.5) * 720 + 'deg');
+    s.style.animationDuration = 2.2 + Math.random() * 2 + 's';
+    s.style.animationDelay = Math.random() * 0.5 + 's';
+    box.appendChild(s);
+    setTimeout(() => s.remove(), 5000);
+  }
+}
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function dots() {
+  const ol = $('#dots');
+  ol.innerHTML = '';
+  if (stepIndex < 0) return;
+  STEPS.forEach((_, i) => {
+    const li = document.createElement('li');
+    if (i < stepIndex) li.className = 'done';
+    if (i === stepIndex) li.className = 'now';
+    ol.appendChild(li);
+  });
+}
+function clearAnno() { annotation?.remove(); annotation = null; }
+function mark(el) {
+  clearAnno();
+  try {
+    annotation = annotate(el, { type: 'circle', color: '#ff4d6d', strokeWidth: 2, padding: 6, animationDuration: 500 });
+    annotation.show();
+  } catch { /* необязательно */ }
+}
+
+/* ================= экран 0: вопрос ================= */
+const content = $('#content');
+let noTries = 0;
+
+function renderAsk() {
+  stepIndex = -1;
+  dots();
+  showModel(null);
+  face('happy');
+  content.innerHTML = `
+    <div class="step">
+      <p class="name" id="toName"></p>
+      <h1>ты пойдёшь со мной на <em>свидание</em>?</h1>
+      <p class="sub" id="askSub"></p>
+      <div class="yesno">
+        <button class="btn" id="yesBtn">Да 💗</button>
+        <button class="btn btn-ghost" id="noBtn">Нет 😢</button>
+      </div>
+    </div>`;
+  $('#toName').textContent = TO ? `${TO},` : 'Привет! 💌';
+  $('#askSub').textContent = FROM ? `${FROM} очень ждёт твой ответ…` : 'я очень жду твой ответ… 🥺';
+  setTimeout(() => say('Ну пожалуйста 🥺', 3000), 900);
+
+  const yes = $('#yesBtn');
+  const no = $('#noBtn');
+  yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
+  yes.addEventListener('click', () => {
+    face('joy');
+    confetti(60);
+    bg.burst();
+    say('УРА-А-А! 💖', 1500);
+    setTimeout(() => renderStep(0), 900);
+  });
+
+  const escape = (ev) => {
+    if (noTries >= NO_LINES.length - 1) return; // устала убегать — можно нажать
+    ev.preventDefault();
+    noTries++;
+    const r = no.getBoundingClientRect();
+    const pad = 16;
+    const x = pad + Math.random() * (innerWidth - r.width - pad * 2);
+    const y = pad + Math.random() * (innerHeight - r.height - pad * 2);
+    no.classList.add('runaway');
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+    no.textContent = NO_LINES[noTries - 1];
+    yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
+    face(noTries % 2 ? 'cool' : 'kiss');
+    say(['Не получишь :)', 'Хе-хе 😏', 'Слишком медленно!', 'Даже не думай 🙃'][noTries % 4], 1400);
+  };
+  no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') escape(e); });
+  no.addEventListener('pointerdown', escape);
+  no.addEventListener('click', (e) => {
+    if (noTries < NO_LINES.length - 1) { escape(e); return; }
+    openHell();
+  });
+}
+
+function openHell() {
+  const hell = $('#hell');
+  const fl = $('.flames', hell);
+  fl.innerHTML = '';
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement('i');
+    f.style.left = Math.random() * 100 + '%';
+    f.style.animationDelay = Math.random() * 1.6 + 's';
+    f.style.animationDuration = 1.2 + Math.random() * 1.2 + 's';
+    f.style.transform = `scale(${0.6 + Math.random()})`;
+    fl.appendChild(f);
+  }
+  hell.hidden = false;
+  $('#rethink').focus();
+}
+$('#rethink').addEventListener('click', () => {
+  $('#hell').hidden = true;
+  noTries = 2;
+  renderAsk();
+  face('kiss');
+  say('Вот так-то лучше 😘', 2000);
+});
+
+/* ================= шаги ================= */
+function renderStep(i) {
+  stepIndex = i;
+  const s = STEPS[i];
+  dots();
+  clearAnno();
+  face(s.face);
+  say(s.bubble);
+  const backBtn = '<button class="back" id="back">← назад</button>';
+
+  if (s.kind === 'when') return renderWhen(s, backBtn);
+  if (s.kind === 'slider') return renderSlider(s, backBtn);
+
+  const prev = answers[s.id];
+  showModel(prev?.m || null);
+  content.innerHTML = `
+    <div class="step">
+      <h2>${s.title}</h2>
+      <p class="sub">${s.sub}</p>
+      <div class="options ${s.list ? 'list' : ''}" role="radiogroup"></div>
+      <div style="margin-top:16px"><button class="btn btn-wide" id="next" ${prev || s.auto ? '' : 'disabled'}>Дальше ➜</button></div>
+      ${backBtn}
+    </div>`;
+  const box = $('.options', content);
+  s.options.forEach((o) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.setAttribute('role', 'radio');
+    const img = o.m && thumbs.get(o.m);
+    b.innerHTML = s.list
+      ? `<span class="e">${o.e}</span><span class="t"></span>`
+      : `${img ? `<img alt="" src="${img}">` : `<span class="ph">${o.e}</span>`}<span class="t"></span>`;
+    $('.t', b).textContent = s.list ? o.t : `${o.e} ${o.t}`;
+    const select = () => {
+      box.querySelectorAll('.opt').forEach((x) => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
+      b.classList.add('sel');
+      b.setAttribute('aria-checked', 'true');
+      answers[s.id] = o;
+      showModel(o.m || null);
+      say(o.say);
+      face(['joy', 'love', 'cool', 'kiss'][Math.floor(Math.random() * 4)]);
+      mark($('.t', b));
+      $('#next').disabled = false;
+    };
+    b.addEventListener('click', select);
+    box.appendChild(b);
+    if (prev?.t === o.t) { b.classList.add('sel'); setTimeout(() => mark($('.t', b)), 300); }
+  });
+  if (s.auto && !prev) answers[s.id] = s.options[0];
+  $('#next').textContent = s.auto ? s.options[0].t : 'Дальше ➜';
+  if (s.auto) $('.options', content).remove();
+  $('#next').addEventListener('click', () => {
+    if (s.auto) say(s.options[0].say, 1200);
+    next();
+  });
+  $('#back').addEventListener('click', back);
+}
+
+function renderWhen(s, backBtn) {
+  showModel('clock');
+  const prev = answers.when || {};
+  content.innerHTML = `
+    <div class="step">
+      <h2>${s.title}</h2>
+      <p class="sub">${s.sub}</p>
+      <p class="label">День</p><div class="chips" id="days"></div>
+      <p class="label">Время</p><div class="chips" id="times"></div>
+      <button class="btn btn-wide" id="next" disabled>Дальше ➜</button>
+      ${backBtn}
+    </div>`;
+  const pick = { ...prev };
+  const fill = (id, list, keyName) => {
+    const box = $(id, content);
+    list.forEach((v) => {
+      const c = document.createElement('button');
+      c.className = 'chip' + (pick[keyName] === v ? ' sel' : '');
+      c.textContent = v;
+      c.addEventListener('click', () => {
+        box.querySelectorAll('.chip').forEach((x) => x.classList.remove('sel'));
+        c.classList.add('sel');
+        pick[keyName] = v;
+        say(keyName === 'day' ? `${v}? Отлично!` : `${v} — идеально ✨`, 1500);
+        $('#next').disabled = !(pick.day && pick.time);
+      });
+      box.appendChild(c);
+    });
+  };
+  fill('#days', DAYS, 'day');
+  fill('#times', TIMES, 'time');
+  $('#next').disabled = !(pick.day && pick.time);
+  $('#next').addEventListener('click', () => { answers.when = { ...pick, t: `${pick.day}, ${pick.time}` }; next(); });
+  $('#back').addEventListener('click', back);
+}
+
+function renderSlider(s, backBtn) {
+  showModel('heart');
+  content.innerHTML = `
+    <div class="step">
+      <h2>${s.title}</h2>
+      <div class="pct" id="pct">0%</div>
+      <input class="range" id="range" type="range" min="0" max="100" value="0" aria-label="Насколько ждёшь встречу" />
+      <div class="range-note" id="note">${s.sub} 👉</div>
+      <button class="btn btn-wide" id="next" disabled>Подписано! 💌</button>
+      ${backBtn}
+    </div>`;
+  const range = $('#range');
+  let fired = false;
+  const upd = () => {
+    const v = +range.value;
+    $('#pct').textContent = v + '%';
+    range.style.setProperty('--v', v + '%');
+    const [txt, f] =
+      v === 0 ? ['Тяни сердечко 👉', 'think'] :
+      v < 25 ? ['Хм… это обидно 🥲', 'shock'] :
+      v < 50 ? ['Уже теплее 🙂', 'happy'] :
+      v < 80 ? ['Ооо, интересно 😏', 'cool'] :
+      v < 100 ? ['Почти любовь 🥰', 'love'] : ['Всё, это любовь! 💘', 'joy'];
+    $('#note').textContent = txt;
+    face(f);
+    $('#next').disabled = v === 0;
+    if (v === 100 && !fired) { fired = true; confetti(40); bg.burst(); say('Я тоже!!! 💘', 2000); }
+    if (v < 100) fired = false;
+  };
+  range.addEventListener('input', upd);
+  $('#next').addEventListener('click', () => { answers.love = { t: range.value + '%' }; next(); });
+  $('#back').addEventListener('click', back);
+}
+
+function next() {
+  if (stepIndex < STEPS.length - 1) renderStep(stepIndex + 1);
+  else renderFinal();
+}
+function back() {
+  if (stepIndex <= 0) renderAsk();
+  else renderStep(stepIndex - 1);
+}
+
+/* ================= финал ================= */
+function planLines() {
+  return STEPS.map((s) => {
+    const a = answers[s.id];
+    if (!a) return null;
+    const val = a.v || (a.e && s.id !== 'when' && s.id !== 'love' ? `${a.e} ${a.t}` : a.t);
+    return { icon: s.icon, label: s.label, val };
+  }).filter(Boolean);
+}
+
+function shareText() {
+  const head = FROM ? `${FROM}, да! Я иду на свидание 💖` : 'Да! Я иду на свидание 💖';
+  return [head, '', '✨ План утверждён:', ...planLines().map((l) => `${l.icon} ${l.label}: ${l.val}`)].join('\n');
+}
+
+function drawTicket(svg, lines) {
+  const W = 520, rowH = 38, H = 120 + lines.length * rowH;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+  const rc = rough.svg(svg);
+  const ink = '#2b1335';
+  svg.appendChild(rc.rectangle(8, 8, W - 16, H - 16, { roughness: 1.4, stroke: ink, strokeWidth: 2.2, fill: '#fff8fb', fillStyle: 'solid' }));
+  svg.appendChild(rc.rectangle(W - 128, 8, 120, H - 16, { roughness: 1.2, stroke: ink, strokeWidth: 1.5, fill: '#ffc2d6', fillStyle: 'hachure', hachureGap: 9, hachureAngle: -40 }));
+  svg.appendChild(rc.line(W - 128, 20, W - 128, H - 20, { strokeLineDash: [7, 7], stroke: ink, strokeWidth: 1.6 }));
+  [[W - 128, 8], [W - 128, H - 8]].forEach(([x, y]) => svg.appendChild(rc.circle(x, y, 26, { fill: '#170619', fillStyle: 'solid', stroke: ink })));
+  svg.appendChild(rc.path('M452 84 c-14-12 -18-24 -9-29 c6-3 10 1 11 5 c1-4 5-8 11-5 c9 5 5 17 -13 29z', { fill: '#ff4d6d', fillStyle: 'solid', stroke: ink, strokeWidth: 1.6, roughness: 1 }));
+  const text = (x, y, str, size, extra = {}) => {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', size);
+    Object.entries(extra).forEach(([k, v]) => t.setAttribute(k, v));
+    t.textContent = str;
+    svg.appendChild(t);
+    return t;
+  };
+  text(30, 54, '★ План утверждён ★', 36, { 'font-weight': 700 });
+  svg.appendChild(rc.line(30, 66, 330, 68, { stroke: '#ff4d6d', strokeWidth: 2, roughness: 2 }));
+  lines.forEach((l, i) => {
+    const t = text(30, 104 + i * rowH, `${l.icon} ${l.label}: ${l.val}`, 27);
+    const max = W - 128 - 30 - 14;
+    const w = t.getComputedTextLength?.() || 0;
+    if (w > max) t.setAttribute('font-size', Math.floor(27 * max / w));
+  });
+  text(W - 68, H / 2 + 30, 'НА ДВОИХ', 30, { 'text-anchor': 'middle', transform: `rotate(-90 ${W - 68} ${H / 2 + 30})`, 'font-weight': 700 });
+}
+
+function renderFinal() {
+  stepIndex = STEPS.length;
+  document.body.dataset.mode = 'night';
+  bg.setMode('night');
+  bg.setLabels(['Да! 💖', ...planLines().slice(0, 4).map((l) => l.val), 'Жду не дождусь']);
+  confetti(70, ['💖', '✨', '💘', '🌹', '💕']);
+  $('.final-wrap')?.remove();
+  const wrap = document.createElement('section');
+  wrap.className = 'final-wrap';
+  wrap.innerHTML = `
+    <div class="final">
+      <p class="scroll-hint">листай вниз ↓</p>
+      <h1>Юхууу! 💖</h1>
+      <p class="sub">Жду не дождусь! Дата и время за мной ✨</p>
+      <svg class="ticket" id="ticket" role="img" aria-label="План свидания"></svg>
+      <div class="polaroids">
+        <figure class="polaroid"><img src="assets/couple.jpg" alt="Пара смеётся в кафе" /><figcaption>это будем мы ✨</figcaption></figure>
+        <figure class="polaroid"><img src="assets/illu.jpg" alt="Иллюстрация: свидание на мосту на закате" /><figcaption>наш вечер 🌇</figcaption></figure>
+      </div>
+      <div class="share">
+        <a class="btn" id="tg" target="_blank" rel="noopener">Отправить в Telegram ✈️</a>
+        <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp 💬</a>
+        <button class="btn btn-ghost" id="copy">Скопировать</button>
+        <button class="btn btn-ghost" id="again">↺ Пройти заново</button>
+      </div>
+    </div>`;
+  $('.wrap').after(wrap);
+  drawTicket($('#ticket'), planLines());
+  const txt = shareText();
+  $('#tg').href = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(txt)}`;
+  $('#wa').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
+  $('#copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(txt); toast('Скопировано 💌'); } catch { toast('Не удалось скопировать'); }
+  });
+  $('#again').addEventListener('click', () => {
+    wrap.remove();
+    document.body.dataset.mode = 'pink';
+    bg.setMode('pink');
+    Object.keys(answers).forEach((k) => delete answers[k]);
+    noTries = 0;
+    renderAsk();
+    scrollTo({ top: 0 });
+  });
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= конструктор ссылки ================= */
+$('#makerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const u = new URL(location.href.split('?')[0]);
+  ['from', 'to'].forEach((k) => { const v = String(fd.get(k) || '').trim(); if (v) u.searchParams.set(k, v); });
+  const link = u.toString();
+  $('#makerOut').textContent = link;
+  try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована — отправляй! 💌'); } catch { toast('Скопируй ссылку ниже'); }
+});
+
+/* ================= старт ================= */
+renderAsk();

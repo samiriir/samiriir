@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Пойдёшь со мной на свидание? 💌</title>
+  <meta name="description" content="Интерактивное приглашение на свидание: выбери, куда пойдём, что будем есть и когда." />
+  <meta property="og:title" content="Пойдёшь со мной на свидание? 💌" />
+  <meta property="og:description" content="У меня к тебе пара важных вопросов…" />
+  <meta name="theme-color" content="#ffd3de" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "rough-notation": "https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.esm.js"
+    }
+  }
+  </script>
+</head>
+<body data-mode="pink">
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <main class="wrap">
+    <article class="card" id="card">
+      <ol class="dots" id="dots" aria-label="Прогресс"></ol>
+
+      <div class="hero" id="hero">
+        <div class="mascot-box">
+          <svg class="mascot face-happy" id="mascot" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="mb" cx="38%" cy="32%" r="75%">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset=".7" stop-color="#fff4f7" />
+                <stop offset="1" stop-color="#ffd3de" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="186" rx="50" ry="7" fill="#e58aa6" opacity=".3" class="shadow" />
+            <g class="body">
+              <path d="M100 58 C 98 44, 101 36, 106 30" stroke="#6cbf7a" stroke-width="5" fill="none" stroke-linecap="round" />
+              <path class="sprout-heart" d="M106 30 c-3-6 -12-4 -10 3 c1 4 6 7 10 10 c4-3 9-6 10-10 c2-7 -7-9 -10-3z" fill="#ff4d6d" />
+              <g id="fluff"></g>
+              <ellipse cx="44" cy="130" rx="11" ry="9" fill="#fff" stroke="#ffd3de" stroke-width="2" class="arm arm-l" />
+              <ellipse cx="156" cy="130" rx="11" ry="9" fill="#fff" stroke="#ffd3de" stroke-width="2" class="arm arm-r" />
+              <ellipse cx="68" cy="128" rx="12" ry="7" fill="#ff9db5" opacity=".75" />
+              <ellipse cx="132" cy="128" rx="12" ry="7" fill="#ff9db5" opacity=".75" />
+              <!-- глаза -->
+              <g class="p e-normal blink">
+                <ellipse cx="80" cy="110" rx="7.5" ry="10" fill="#2b1335" /><ellipse cx="120" cy="110" rx="7.5" ry="10" fill="#2b1335" />
+                <circle cx="83" cy="106" r="3" fill="#fff" /><circle cx="123" cy="106" r="3" fill="#fff" />
+              </g>
+              <g class="p e-closed" fill="none" stroke="#2b1335" stroke-width="4.5" stroke-linecap="round">
+                <path d="M71 112 q9 -11 18 0" /><path d="M111 112 q9 -11 18 0" />
+              </g>
+              <g class="p e-cool">
+                <path d="M62 100 h34 q2 0 1 3 l-3 12 q-2 6 -9 6 h-10 q-8 0 -11 -7 l-3 -11 q-1 -3 1 -3z M104 100 h34 q2 0 1 3 l-3 12 q-3 7 -11 7 h-10 q-7 0 -9 -6 l-3 -12 q-1 -3 1 -3z" fill="#1d1024" />
+                <rect x="94" y="101" width="12" height="4" rx="2" fill="#1d1024" />
+                <path d="M68 104 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" />
+              </g>
+              <g class="p e-love" fill="#ff3d68">
+                <path d="M80 118 c-12-8 -14-16 -8-19 c4-2 7 1 8 4 c1-3 4-6 8-4 c6 3 4 11 -8 19z" />
+                <path d="M120 118 c-12-8 -14-16 -8-19 c4-2 7 1 8 4 c1-3 4-6 8-4 c6 3 4 11 -8 19z" />
+              </g>
+              <g class="p e-shock">
+                <circle cx="80" cy="108" r="11" fill="#fff" stroke="#2b1335" stroke-width="3" /><circle cx="120" cy="108" r="11" fill="#fff" stroke="#2b1335" stroke-width="3" />
+                <circle cx="80" cy="109" r="4" fill="#2b1335" /><circle cx="120" cy="109" r="4" fill="#2b1335" />
+              </g>
+              <g class="p e-side">
+                <ellipse cx="84" cy="106" rx="7" ry="9" fill="#2b1335" /><ellipse cx="124" cy="106" rx="7" ry="9" fill="#2b1335" />
+                <circle cx="87" cy="102" r="2.6" fill="#fff" /><circle cx="127" cy="102" r="2.6" fill="#fff" />
+              </g>
+              <!-- рты -->
+              <path class="p m-smile" d="M91 130 q9 9 18 0" stroke="#2b1335" stroke-width="4" fill="none" stroke-linecap="round" />
+              <g class="p m-open"><path d="M88 128 q12 18 24 0z" fill="#2b1335" /><path d="M94 135 q6 5 12 0 q-6 -4 -12 0z" fill="#ff6f91" /></g>
+              <path class="p m-smirk" d="M92 132 q10 4 18 -4" stroke="#2b1335" stroke-width="4" fill="none" stroke-linecap="round" />
+              <ellipse class="p m-o" cx="100" cy="134" rx="6" ry="8" fill="#2b1335" />
+              <path class="p m-flat" d="M92 133 h16" stroke="#2b1335" stroke-width="4" stroke-linecap="round" />
+              <path class="p m-kiss" d="M100 140 c-6-4 -7-8 -4-10 c2-1 4 0 4 2 c0-2 2-3 4-2 c3 2 2 6 -4 10z" fill="#ff3d68" />
+            </g>
+          </svg>
+          <div class="bubble" id="bubble" role="status"></div>
+        </div>
+        <div class="model-box" id="modelBox"></div>
+      </div>
+
+      <section class="content" id="content" aria-live="polite"></section>
+    </article>
+  </main>
+
+  <!-- «адский» экран для кнопки «Нет» -->
+  <div class="hell" id="hell" hidden>
+    <div class="flames" aria-hidden="true"></div>
+    <div class="hell-card">
+      <div class="hell-emoji">😳</div>
+      <h2>Ты серьёзно?!</h2>
+      <p>Неправильный ответ. Система не принимает «нет» 🔥</p>
+      <button class="btn btn-fire" id="rethink">Передумать 😇</button>
+    </div>
+  </div>
+
+  <footer class="foot" id="foot">
+    <details class="maker">
+      <summary>✏️ Сделать своё приглашение</summary>
+      <form id="makerForm" class="maker-form">
+        <label>Твоё имя <input name="from" maxlength="30" placeholder="Сардор" autocomplete="off" /></label>
+        <label>Её имя <input name="to" maxlength="30" placeholder="Мадина" autocomplete="off" /></label>
+        <button type="submit" class="btn btn-small">Скопировать ссылку</button>
+        <output id="makerOut" class="maker-out"></output>
+      </form>
+    </details>
+    <p class="credits">Фото и иллюстрация — ИИ · 3D — Three.js · эскиз — rough.js</p>
+  </footer>
+
+  <div id="confetti" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

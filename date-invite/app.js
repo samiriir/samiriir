@@ -7,7 +7,7 @@ import { createBackground } from './bg.js';
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
 const FROM = (params.get('from') || '').trim().slice(0, 30);
-const TO = (params.get('to') || '').trim().slice(0, 30);
+const TO = (params.get('to') ?? 'Лейла').trim().slice(0, 30);
 
 /* ================= данные ================= */
 const STEPS = [
@@ -337,6 +337,7 @@ function renderAsk() {
   const no = $('#noBtn');
   yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
   yes.addEventListener('click', () => {
+    startMusic();
     no.remove();
     cheer('jump');
     face('joy');
@@ -627,12 +628,48 @@ function renderFinal() {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* ================= музыка: Гуф — Ice Baby (официальный плеер YouTube) ================= */
+const SONG = { id: 'UQBKbbxlCuk', title: 'Гуф — Ice Baby' };
+let player = null;
+function startMusic() {
+  if ($('#music')) { try { player?.playVideo(); } catch {} return; }
+  const box = document.createElement('div');
+  box.id = 'music';
+  box.className = 'music';
+  box.innerHTML = `
+    <div class="music-head"><span>🎶 ${SONG.title}</span><button type="button" id="musicClose" aria-label="Выключить музыку">✕</button></div>
+    <div class="music-frame"><div id="ytp"></div></div>`;
+  document.body.appendChild(box);
+  $('#musicClose').addEventListener('click', () => { try { player?.stopVideo(); player?.destroy(); } catch {} player = null; box.remove(); });
+  const fallback = () => {
+    const f = box.querySelector('.music-frame');
+    if (f) f.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener">▶ Слушать на YouTube</a>`;
+  };
+  const make = () => {
+    player = new YT.Player('ytp', {
+      videoId: SONG.id,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: (e) => { e.target.setVolume(70); e.target.playVideo(); },
+        onError: () => fallback(),
+      },
+    });
+  };
+  if (window.YT?.Player) return make();
+  window.onYouTubeIframeAPIReady = make;
+  const sc = document.createElement('script');
+  sc.src = 'https://www.youtube.com/iframe_api';
+  sc.onerror = fallback;
+  document.head.appendChild(sc);
+}
+
 /* ================= конструктор ссылки ================= */
 $('#makerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const u = new URL(location.href.split('?')[0]);
-  ['from', 'to'].forEach((k) => { const v = String(fd.get(k) || '').trim(); if (v) u.searchParams.set(k, v); });
+  ['from', 'to'].forEach((k) => { const v = String(fd.get(k) || '').trim(); if (v || k === 'to') u.searchParams.set(k, v); });
   const link = u.toString();
   $('#makerOut').textContent = link;
   try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована — отправляй! 💌'); } catch { toast('Скопируй ссылку ниже'); }

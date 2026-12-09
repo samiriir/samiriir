@@ -60,6 +60,13 @@ const STEPS = [
 const DAYS = ['Пятница', 'Суббота'];
 // каждый час с 22:00 до 16:00 (через ночь)
 const TIMES = [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
+// картинки с Pinterest (фан-арт Hello Kitty × Spider-Man), показываются прямо с pinimg.com
+const PIN = {
+  hang: 'https://i.pinimg.com/736x/db/72/6b/db726bbe2811d8a08449d27879b14d28.jpg',
+  hug: 'https://i.pinimg.com/736x/cf/ed/96/cfed96806115d5c6e2770b746ca5304c.jpg',
+  duo: 'https://i.pinimg.com/736x/f4/3a/fe/f43afe277baacf7ab546256530dba04e.jpg',
+  stickers: 'https://i.pinimg.com/736x/51/85/bb/5185bb179382271508e7953d00d9f689.jpg',
+};
 const NO_LINES = ['Не-а 😏', 'Мимо!', 'Попробуй ещё 😜', 'Кнопка устала…', 'Ладно, жми 😈'];
 
 const answers = {};
@@ -179,6 +186,36 @@ function makeThumbs() {
 }
 try { makeThumbs(); } catch (e) { console.warn('3D thumbs failed', e); }
 
+/* ================= стикеры по бокам: Человек-паук и Hello Kitty ================= */
+['spidey', 'kitty'].forEach((n) => {
+  const w = document.createElement('div');
+  w.className = `side ${n}`;
+  w.setAttribute('aria-hidden', 'true');
+  w.innerHTML = `<img src="assets/${n}.png" alt="" draggable="false">`;
+  w.addEventListener('animationend', (e) => { if (e.animationName !== 'float') { w.classList.remove('jump', 'shake'); w.style.animationDelay = ''; } });
+  $('#card').appendChild(w);
+});
+function cheer(kind = 'jump', who = ['spidey', 'kitty']) {
+  who.forEach((n, i) => {
+    const s = $(`.side.${n}`);
+    s.classList.remove('jump', 'shake');
+    void s.offsetWidth;
+    s.style.animationDelay = i * 0.08 + 's';
+    s.classList.add(kind);
+  });
+}
+// 3D-наклон стикеров за мышкой / наклоном телефона
+const root = document.documentElement.style;
+addEventListener('pointermove', (e) => {
+  root.setProperty('--tx', (e.clientX / innerWidth - 0.5).toFixed(3));
+  root.setProperty('--ty', (e.clientY / innerHeight - 0.5).toFixed(3));
+});
+addEventListener('deviceorientation', (e) => {
+  if (e.gamma == null) return;
+  root.setProperty('--tx', Math.max(-0.5, Math.min(0.5, e.gamma / 60)).toFixed(3));
+  root.setProperty('--ty', Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)).toFixed(3));
+});
+
 /* ================= персонаж ================= */
 const mascot = $('#mascot');
 (function buildFluff() {
@@ -278,6 +315,7 @@ function renderAsk() {
   yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
   yes.addEventListener('click', () => {
     no.remove();
+    cheer('jump');
     face('joy');
     confetti(60);
     bg.burst();
@@ -299,6 +337,7 @@ function renderAsk() {
     no.style.top = y + 'px';
     no.textContent = NO_LINES[noTries - 1];
     yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
+    cheer('shake', [noTries % 2 ? 'kitty' : 'spidey']);
     face(noTries % 2 ? 'cool' : 'kiss');
     say(['Не получишь :)', 'Хе-хе 😏', 'Слишком медленно!', 'Даже не думай 🙃'][noTries % 4], 1400);
   };
@@ -372,6 +411,7 @@ function renderStep(i) {
       b.setAttribute('aria-checked', 'true');
       answers[s.id] = o;
       showModel(o.m || null);
+      cheer('jump', [Math.random() < 0.5 ? 'spidey' : 'kitty']);
       say(o.say);
       face(['joy', 'love', 'cool', 'kiss'][Math.floor(Math.random() * 4)]);
       mark($('.t', b));
@@ -414,6 +454,7 @@ function renderWhen(s, backBtn) {
         box.querySelectorAll('.chip').forEach((x) => x.classList.remove('sel'));
         c.classList.add('sel');
         pick[keyName] = v;
+        cheer('jump', [keyName === 'day' ? 'spidey' : 'kitty']);
         say(keyName === 'day' ? `${v} — отлично!` : `${v} — идеально ✨`, 1500);
         $('#next').disabled = !(pick.day && pick.time);
       });
@@ -453,7 +494,7 @@ function renderSlider(s, backBtn) {
     $('#note').textContent = txt;
     face(f);
     $('#next').disabled = v === 0;
-    if (v === 100 && !fired) { fired = true; confetti(40); bg.burst(); say('Я тоже!!! 💘', 2000); }
+    if (v === 100 && !fired) { fired = true; cheer('jump'); confetti(40); bg.burst(); say('Я тоже!!! 💘', 2000); }
     if (v < 100) fired = false;
   };
   range.addEventListener('input', upd);
@@ -530,10 +571,15 @@ function renderFinal() {
       <h1>Юхууу! 💖</h1>
       <p class="sub">Жду не дождусь! Дата и время за мной ✨</p>
       <svg class="ticket" id="ticket" role="img" aria-label="План свидания"></svg>
-      <div class="polaroids">
+      <div class="polaroids" tabindex="0" aria-label="Галерея, листай вбок">
+        <figure class="polaroid pin tall"><img src="${PIN.hang}" alt="Человек-паук на паутинке целует Hello Kitty" /><figcaption>чмок 💋</figcaption></figure>
+        <figure class="polaroid pin"><img src="${PIN.hug}" alt="Hello Kitty и Человек-паук обнимаются" /><figcaption>обнимашки 🫂</figcaption></figure>
+        <figure class="polaroid pin"><img src="${PIN.duo}" alt="Человек-паук и Hello Kitty стоят рядом" /><figcaption>это мы 🕷️🎀</figcaption></figure>
+        <figure class="polaroid pin tall"><img src="${PIN.stickers}" alt="Стикеры Hello Kitty и Человек-паук" /><figcaption>стикеры для тебя 💌</figcaption></figure>
         <figure class="polaroid"><img src="assets/couple.jpg" alt="Пара смеётся в кафе" /><figcaption>это будем мы ✨</figcaption></figure>
         <figure class="polaroid"><img src="assets/illu.jpg" alt="Иллюстрация: свидание на мосту на закате" /><figcaption>наш вечер 🌇</figcaption></figure>
       </div>
+      <p class="swipe">← листай картинки →</p>
       <div class="share">
         <a class="btn" id="tg" target="_blank" rel="noopener">Отправить в Telegram ✈️</a>
         <button class="btn btn-ghost" id="copy">Скопировать</button>

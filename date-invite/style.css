@@ -188,13 +188,53 @@ h1 em, h2 em {
 .final .sub { color: #ffc9dc; font-size: 17px; }
 .ticket { width: 100%; display: block; margin: 8px 0 14px; filter: drop-shadow(0 20px 40px rgba(255, 60, 140, .35)); }
 .ticket text { font-family: "Caveat", cursive; fill: var(--plum); }
-.polaroids { display: flex; justify-content: center; gap: 0; margin: 8px 0 18px; }
-.polaroid { width: 46%; max-width: 220px; background: #fff; padding: 8px 8px 28px; border-radius: 6px; position: relative;
-  box-shadow: 0 18px 40px -14px rgba(0,0,0,.6); }
+.polaroids {
+  display: flex; align-items: center; gap: 18px; margin: 4px -16px 4px; padding: 22px 32px 26px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.polaroids::-webkit-scrollbar { display: none; }
+.polaroid {
+  flex: none; width: 210px; margin: 0; background: #fff; padding: 8px 8px 30px; border-radius: 6px; position: relative;
+  box-shadow: 0 18px 40px -14px rgba(0,0,0,.6); scroll-snap-align: center; transition: transform .3s;
+}
+.polaroid:nth-child(odd) { transform: rotate(-4deg); }
+.polaroid:nth-child(even) { transform: rotate(4deg); }
+.polaroid:hover { transform: rotate(0) scale(1.04); }
 .polaroid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 3px; }
-.polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 4px; font: 700 18px "Caveat", cursive; color: var(--plum); }
-.polaroid:first-child { transform: rotate(-6deg) translateX(10px); }
-.polaroid:last-child { transform: rotate(5deg) translateX(-10px); }
+.polaroid.pin img { aspect-ratio: 1; object-fit: contain; background: #fff; }
+.polaroid.tall img { aspect-ratio: 3 / 5; object-fit: cover; object-position: top; }
+.polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 5px; font: 700 19px "Caveat", cursive; color: var(--plum); }
+.swipe { font: 700 18px "Caveat", cursive; color: #ffc9dc; margin: -6px 0 16px; opacity: .85; }
+
+/* Человек-паук и Hello Kitty — объёмные стикеры по бокам карточки */
+.card { position: relative; }
+.side {
+  position: absolute; z-index: 4; width: 84px; bottom: -34px;
+  pointer-events: none; perspective: 500px;
+  animation: float 3.4s ease-in-out infinite;
+}
+.side.spidey { left: -10px; }
+.side.kitty { right: -10px; animation-delay: -1.7s; }
+.side img {
+  display: block; width: 100%; user-select: none;
+  transform: rotateY(calc(var(--tx, 0) * 50deg)) rotateX(calc(var(--ty, 0) * -36deg)) translateZ(10px);
+  transition: transform .2s ease-out;
+  filter:
+    drop-shadow(0 1px 0 #f6d3df) drop-shadow(0 2px 0 #eebccd) drop-shadow(0 3px 0 #e4a7bc)
+    drop-shadow(0 16px 14px rgba(122, 33, 82, .35));
+}
+.side.spidey img { transform-origin: 70% 80%; }
+.side.kitty img { transform-origin: 30% 80%; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.side.jump { animation: hop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-34px) rotate(-10deg) scale(1.08); } 70% { transform: translateY(0) scale(.95, 1.05); } 100% { transform: none; } }
+.side.shake { animation: wobble .5s; }
+@keyframes wobble { 20%, 60% { transform: translateX(-7px) rotate(-8deg); } 40%, 80% { transform: translateX(7px) rotate(8deg); } }
+@media (min-width: 900px) {
+  .side { width: 170px; bottom: auto; top: 36%; }
+  .side.spidey { left: -200px; }
+  .side.kitty { right: -200px; }
+}
 .share { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .share a { text-decoration: none; }
 .final .btn-ghost { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }

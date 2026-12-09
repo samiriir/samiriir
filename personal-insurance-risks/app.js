@@ -16,7 +16,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 $$('.reveal').forEach(el=>io.observe(el));
 const navA=$$('nav.top a');
 const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)navA.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-$$('#scene,#t1,#t2,#t3,#t4,#data,#src').forEach(s=>so.observe(s));
+$$('#scene,#theory,#t1,#t2,#t3,#t4,#data,#src').forEach(s=>so.observe(s));
 
 /* ---------- shared sketch defs ---------- */
 document.body.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
@@ -75,6 +75,15 @@ sketch('#sk4',
  T(L[0]-44,L[1]+112,'25 лет, без привычек',17)+T(L[0]-20,L[1]+134,'риск ×1',20,'font-weight="700"')+
  T(R[0]-70,R[1]+112,'50 лет + привычки',17,'fill="#8a2b20"')+T(R[0]-44,R[1]+134,'риск ≈ ×22',20,'fill="#8a2b20" font-weight="700"')+
  T(20,306,'выше вероятность → выше тариф',21,'fill="#8a3b12"'));
+
+
+{const st=['выявление','оценка','выбор метода','применение','контроль'],sub=['анкета, осмотр','p × S, разброс','избежать · снизить','полис, профилактика','пересмотр'];
+ const pos=st.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [260+185*Math.cos(a),158+102*Math.sin(a)]});let ln='',tx='';
+ pos.forEach(([x,y],i)=>{ln+=`<rect x="${x-62}" y="${y-22}" width="124" height="44" rx="10"/>`;tx+=T(x,y-2,(i+1)+'. '+st[i],19,'text-anchor="middle" font-weight="700"')+T(x,y+16,sub[i],15,'text-anchor="middle" fill="#6b5a44"');
+  const [x2,y2]=pos[(i+1)%5],dx=x2-x,dy=y2-y,d=Math.hypot(dx,dy),k1=40/d,k2=(d-44)/d;ln+=`<path d="M${(x+dx*k1).toFixed(1)} ${(y+dy*k1).toFixed(1)}L${(x+dx*k2).toFixed(1)} ${(y+dy*k2).toFixed(1)}" marker-end="url(#arr)"/>`});
+ ln+=`<path d="M232 168Q260 120 288 168Z" fill="url(#hatch)"/><path d="M260 168V186q0 6 -6 6"/>`;
+ tx+=T(260,212,'риск',20,'text-anchor="middle" fill="#8a3b12" font-weight="700"');
+ sketch('#skT',ln,tx)}
 
 /* ---------- svg chart helpers ---------- */
 const el=(tag,a,txt)=>{const e=document.createElementNS(SVGNS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
@@ -158,6 +167,7 @@ a4.addEventListener('input',t4);t4();
 /* ---------- 3D scene ---------- */
 const hero=$('#scene'),cv=$('#gl'),T3=window.THREE;
 const CARDS={
+ book:{k:'Раздел 1',t:'Теория',b:'10 вопросов',x:'Что такое личное страхование, какие бывают риски, как их выявляют, оценивают и снижают, чем страхование жизни отличается от медицинского, что такое страховой случай и зачем страховать жизнь и здоровье.',href:'#theory',go:'Ответы на вопросы ↓'},
  family:{k:'Личное страхование',t:'Семья под куполом',b:'Купол',ph:['img/family.jpg','https://commons.wikimedia.org/wiki/File:Uzbek_family.jpg','Семья в Узбекистане','Sinchalak Musulmon, CC BY-SA 4.0'],
   x:'Личное страхование защищает жизнь, здоровье и трудоспособность человека. Купол в сцене — это договор: риски (дождь) не исчезают, но их финансовые последствия берёт на себя страховщик.',href:'#answers',go:'Ответы на все задачи ↓'},
  rain:{k:'Что угрожает',t:'Дождь рисков',b:'Риски',ph:['img/rain.jpg','https://commons.wikimedia.org/wiki/File:A_man_walks_through_heavy_rain_under_an_umbrella_in_Kigali,_Rwanda._Emmanuel_Kwizera.jpg','Человек под зонтом в ливень','Emmanuelkwizera, CC BY-SA 4.0'],
@@ -170,9 +180,9 @@ const CARDS={
   x:'Выплата 30% от 50 млн сум = 15 млн сум. Не выплачивается 35 млн сум. Размер выплаты зависит от таблицы в правилах страхования, поэтому договор нужно читать до подписания.',href:'#t3',go:'Решение задачи 3 ↓'},
  scales:{k:'Задача 4',t:'Весы риска',b:'≈ ×22',ph:['img/smoker.jpg','https://commons.wikimedia.org/wiki/File:Portrait,_man,_smoking,_cigarette_Fortepan_11621.jpg','Курящий мужчина','Fortepan / Wein Sarolta, CC BY-SA 3.0'],
   x:'Чаша с 50-летним курильщиком перевешивает. Его вероятность страхового случая выше, поэтому выше и тариф. Страховщик управляет этим через андеррайтинг, повышающие коэффициенты, лимиты и перестрахование.',href:'#t4',go:'Решение задачи 4 ↓'}};
-const LABELS={family:['','Семья под защитой'],rain:['','Риски'],coins:['1','Премия'],crowd:['2','1000 человек'],amb:['3','Выплата'],scales:['4','Сравнение рисков']};
+const LABELS={book:['','Теория · 10 вопросов'],family:['','Семья под защитой'],rain:['','Риски'],coins:['1','Премия'],crowd:['2','1000 человек'],amb:['3','Выплата'],scales:['4','Сравнение рисков']};
 const cardBody=$('#cardBody');
-function fillCard(id){const c=CARDS[id];cardBody.innerHTML=`<figure><img src="${c.ph[0]}" alt="${c.ph[2]}" onerror="this.closest('figure').remove()"><figcaption>${c.ph[2]}. Фото: <a href="${c.ph[1]}" target="_blank" rel="noopener">${c.ph[3]}</a></figcaption></figure><span class="kick">${c.k}</span><h3>${c.t}</h3><div class="big">${c.b}</div><p>${c.x}</p><a class="btn" href="${c.href}">${c.go}</a>`}
+function fillCard(id){const c=CARDS[id];cardBody.innerHTML=(c.ph?`<figure><img src="${c.ph[0]}" alt="${c.ph[2]}" onerror="this.closest('figure').remove()"><figcaption>${c.ph[2]}. Фото: <a href="${c.ph[1]}" target="_blank" rel="noopener">${c.ph[3]}</a></figcaption></figure>`:'')+`<span class="kick">${c.k}</span><h3>${c.t}</h3><div class="big">${c.b}</div><p>${c.x}</p><a class="btn" href="${c.href}">${c.go}</a>`}
 
 let gl=null;try{gl=T3&&cv.getContext('webgl2')||cv.getContext('webgl')}catch(e){}
 if(!T3||!gl){$('.hint').textContent='3D недоступно в этом браузере';return}
@@ -264,6 +274,15 @@ const sp4=new T3.SpotLight(0xfff0d8,2.6,12,.5,.6,1.5);sp4.position.set(4.6,7,9);
 const spA=new T3.SpotLight(0xe8f4ff,2.2,14,.5,.6,1.5);spA.position.set(9.5,7,2);spA.target=amb;scene.add(spA);
 const spC=new T3.SpotLight(0xdbe8ff,1.1,16,.6,.6,1.5);spC.position.set(0,8,-7);spC.target=crowd;scene.add(spC);
 
+/* book (theory) */
+const book=new T3.Group(),paper=std(0xf1e8d4,{roughness:.9}),cover=std(0x6b1f1a,{roughness:.6});
+const bc=new T3.Mesh(new T3.BoxGeometry(2.5,.07,1.7),cover);bc.position.y=.04;book.add(bc);
+[-1,1].forEach(sg=>{const pg=new T3.Mesh(new T3.BoxGeometry(1.15,.16,1.56),paper);pg.position.set(sg*.6,.15,0);pg.rotation.z=-sg*.1;book.add(pg)});
+const mark=new T3.Mesh(new T3.BoxGeometry(.08,.02,.9),new T3.MeshStandardMaterial({color:0xf2b35a,emissive:0xf2b35a,emissiveIntensity:1.2}));mark.position.set(.12,.24,.45);book.add(mark);
+const bp=new T3.Mesh(new T3.CylinderGeometry(1.7,1.85,.12,40),std(0x16222e,{metalness:.5,roughness:.4}));bp.position.y=-.06;book.add(bp);
+shadow(book);book.position.set(-1.6,.06,6.2);book.rotation.y=.35;addGroup('book',book,1.1);
+const spB=new T3.SpotLight(0xfff1dc,2.2,10,.5,.6,1.5);spB.position.set(-1.6,6,8.5);spB.target=book;scene.add(spB);
+
 /* rain */
 const NR=reduce?900:3200,rp=new Float32Array(NR*6),rv=new Float32Array(NR),AREA=26;
 const resetDrop=(i,top)=>{const x=(Math.random()*2-1)*AREA,z=(Math.random()*2-1)*AREA,y=top?16+Math.random()*4:Math.random()*20;rp.set([x,y,z,x-.02,y-.45,z],i*6);rv[i]=14+Math.random()*6};
@@ -285,7 +304,7 @@ try{if(T3.EffectComposer&&T3.RenderPass&&T3.UnrealBloomPass){composer=new T3.Eff
 const home=new T3.Vector3(0,1.6,0),tgt=home.clone();
 const scaleD=()=>{const a=innerWidth/Math.max(1,hero.clientHeight);return a<.75?1.75:a<1.15?1.3:1};
 const D={az:.12,elv:.3,dist:23};
-const V={family:{az:.25,elv:.2,d:9.5,y:1.3},rain:{az:.05,elv:.02,d:16,y:8.2},coins:{az:-.55,elv:.22,d:8,y:1.9},crowd:{az:0,elv:.62,d:10,y:.3},amb:{az:.15,elv:.2,d:9,y:1.1},scales:{az:.1,elv:.16,d:7,y:1.6}};
+const V={book:{az:.15,elv:.5,d:5.5,y:.5},family:{az:.25,elv:.2,d:9.5,y:1.3},rain:{az:.05,elv:.02,d:16,y:8.2},coins:{az:-.55,elv:.22,d:8,y:1.9},crowd:{az:0,elv:.62,d:10,y:.3},amb:{az:.15,elv:.2,d:9,y:1.1},scales:{az:.1,elv:.16,d:7,y:1.6}};
 let az=D.az-1.1,elv=.75,dist=48,fly=null,auto=!reduce,focus=null,offX=0,offY=0;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t;
 const flyTo=(a2,e2,d2,t2,dur=2000)=>{if(reduce){az=a2;elv=e2;dist=d2;tgt.copy(t2);fly=null;return}fly={t0:performance.now(),dur,a1:az,e1:elv,d1:dist,t1:tgt.clone(),da:Math.atan2(Math.sin(a2-az),Math.cos(a2-az)),e2,d2,t2:t2.clone(),arc:dur>2500?0:1}};

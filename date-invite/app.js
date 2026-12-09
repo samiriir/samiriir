@@ -6,10 +6,12 @@ import { createBackground } from './bg.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
+// настройки конкретного сайта (имя, песня, скрытые варианты) — задаются в index.html через window.INVITE
+const CFG = window.INVITE || {};
 const FROM = (params.get('from') || '').trim().slice(0, 30);
-const TO = (params.get('to') ?? 'Лейла').trim().slice(0, 30);
+const TO = (params.get('to') ?? CFG.to ?? 'Лейла').trim().slice(0, 30);
 // куда отправлять ответ: Telegram-юзернейм (можно поменять параметром ?tg=)
-const TG = (params.get('tg') ?? 'slutslut').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
+const TG = (params.get('tg') ?? CFG.tg ?? 'slutslut').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
 
 /* ================= данные ================= */
 const STEPS = [
@@ -59,6 +61,8 @@ const STEPS = [
   { id: 'when', label: 'Когда', icon: '🗓️', face: 'happy', bubble: 'Уже считаю часы ⏳', kind: 'when', title: 'Когда <em>встречаемся</em>?', sub: 'Выбери день и время' },
   { id: 'love', label: 'Жду', icon: '💘', face: 'think', bubble: 'Честно-честно? 👀', kind: 'slider', title: 'И последний вопрос… 😏<br>Насколько ты <em>ждёшь</em> нашу встречу?', sub: 'Тяни сердечко' },
 ];
+// убрать варианты, скрытые настройкой сайта (например hide: ['Караоке', 'Боулинг'])
+if (Array.isArray(CFG.hide)) STEPS.forEach((st) => { if (st.options) st.options = st.options.filter((o) => !CFG.hide.includes(o.t)); });
 const DAYS = ['Пятница', 'Суббота'];
 // каждый час с 22:00 до 16:00 (через ночь)
 const TIMES = [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
@@ -632,8 +636,8 @@ function renderFinal() {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ================= музыка: Гуф — Ice Baby (официальный плеер YouTube, видео всегда видно) ================= */
-const SONG = { id: '_zwH08PxxJY', title: 'Гуф — Ice Baby', sub: 'наша песня 💗' };
+/* ================= музыка (официальный плеер YouTube, видео всегда видно) ================= */
+const SONG = { id: '_zwH08PxxJY', title: 'Гуф — Ice Baby', sub: 'наша песня 💗', ...CFG.song };
 const ICON = {
   play: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>',

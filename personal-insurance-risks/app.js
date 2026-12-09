@@ -165,20 +165,21 @@ function t4(){const a=+a4.value,k=risk(a,hab),tr=BASE*k;$('#a4o').textContent=a+
 a4.addEventListener('input',t4);t4();
 
 /* ---------- 3D scene ---------- */
+const IB=window.IMG_BASE||'';
 const hero=$('#scene'),cv=$('#gl'),T3=window.THREE;
 const CARDS={
  book:{k:'Раздел 1',t:'Теория',b:'10 вопросов',x:'Что такое личное страхование, какие бывают риски, как их выявляют, оценивают и снижают, чем страхование жизни отличается от медицинского, что такое страховой случай и зачем страховать жизнь и здоровье.',href:'#theory',go:'Ответы на вопросы ↓'},
- family:{k:'Личное страхование',t:'Семья под куполом',b:'Купол',ph:['img/family.jpg','https://commons.wikimedia.org/wiki/File:Uzbek_family.jpg','Семья в Узбекистане','Sinchalak Musulmon, CC BY-SA 4.0'],
+ family:{k:'Личное страхование',t:'Семья под куполом',b:'Купол',ph:[IB+'img/family.jpg','https://commons.wikimedia.org/wiki/File:Uzbek_family.jpg','Семья в Узбекистане','Sinchalak Musulmon, CC BY-SA 4.0'],
   x:'Личное страхование защищает жизнь, здоровье и трудоспособность человека. Купол в сцене — это договор: риски (дождь) не исчезают, но их финансовые последствия берёт на себя страховщик.',href:'#answers',go:'Ответы на все задачи ↓'},
- rain:{k:'Что угрожает',t:'Дождь рисков',b:'Риски',ph:['img/rain.jpg','https://commons.wikimedia.org/wiki/File:A_man_walks_through_heavy_rain_under_an_umbrella_in_Kigali,_Rwanda._Emmanuel_Kwizera.jpg','Человек под зонтом в ливень','Emmanuelkwizera, CC BY-SA 4.0'],
+ rain:{k:'Что угрожает',t:'Дождь рисков',b:'Риски',ph:[IB+'img/rain.jpg','https://commons.wikimedia.org/wiki/File:A_man_walks_through_heavy_rain_under_an_umbrella_in_Kigali,_Rwanda._Emmanuel_Kwizera.jpg','Человек под зонтом в ливень','Emmanuelkwizera, CC BY-SA 4.0'],
   x:'Основные риски личного страхования: смерть кормильца, болезнь, несчастный случай, потеря трудоспособности, дожитие до старости без накоплений. Капли, попавшие на купол, вспыхивают и гаснут: так страховка гасит удар по бюджету.',href:'#t2',go:'Как оценить риск ↓'},
- coins:{k:'Задача 1',t:'Премия и защита',b:'2 000 000 сум',ph:['img/calc.jpg','https://commons.wikimedia.org/wiki/File:Citizen_SLD-100NR_calculator.jpg','Калькулятор','LoMit, CC BY-SA 4.0'],
+ coins:{k:'Задача 1',t:'Премия и защита',b:'2 000 000 сум',ph:[IB+'img/calc.jpg','https://commons.wikimedia.org/wiki/File:Citizen_SLD-100NR_calculator.jpg','Калькулятор','LoMit, CC BY-SA 4.0'],
   x:'Одна монета — годовой взнос 2 млн сум. Башня из 50 монет — страховая сумма 100 млн сум. П = 100 000 000 × 2% = 2 000 000 сум в год.',href:'#t1',go:'Решение задачи 1 ↓'},
- crowd:{k:'Задача 2',t:'1000 застрахованных',b:'50 случаев · 1 млрд',ph:['img/doctor.jpg','https://commons.wikimedia.org/wiki/File:Doctor_examines_patient_with_stethoscope.jpg','Осмотр пациента','public domain'],
+ crowd:{k:'Задача 2',t:'1000 застрахованных',b:'50 случаев · 1 млрд',ph:[IB+'img/doctor.jpg','https://commons.wikimedia.org/wiki/File:Doctor_examines_patient_with_stethoscope.jpg','Осмотр пациента','public domain'],
   x:'Тысяча фигур, 50 из них светятся красным: 1000 × 5% = 50 случаев. Выплаты 50 × 20 млн = 1 млрд сум, по 1 млн сум риска на каждого застрахованного.',href:'#t2',go:'Решение задачи 2 ↓'},
- amb:{k:'Задача 3',t:'Несчастный случай',b:'15 000 000 сум',ph:['img/ambulance.jpg','https://commons.wikimedia.org/wiki/File:Ambulance_Uzbekistan_01.jpg','Скорая помощь, Узбекистан','Dickelbers, CC BY 4.0'],
+ amb:{k:'Задача 3',t:'Несчастный случай',b:'15 000 000 сум',ph:[IB+'img/ambulance.jpg','https://commons.wikimedia.org/wiki/File:Ambulance_Uzbekistan_01.jpg','Скорая помощь, Узбекистан','Dickelbers, CC BY 4.0'],
   x:'Выплата 30% от 50 млн сум = 15 млн сум. Не выплачивается 35 млн сум. Размер выплаты зависит от таблицы в правилах страхования, поэтому договор нужно читать до подписания.',href:'#t3',go:'Решение задачи 3 ↓'},
- scales:{k:'Задача 4',t:'Весы риска',b:'≈ ×22',ph:['img/smoker.jpg','https://commons.wikimedia.org/wiki/File:Portrait,_man,_smoking,_cigarette_Fortepan_11621.jpg','Курящий мужчина','Fortepan / Wein Sarolta, CC BY-SA 3.0'],
+ scales:{k:'Задача 4',t:'Весы риска',b:'≈ ×22',ph:[IB+'img/smoker.jpg','https://commons.wikimedia.org/wiki/File:Portrait,_man,_smoking,_cigarette_Fortepan_11621.jpg','Курящий мужчина','Fortepan / Wein Sarolta, CC BY-SA 3.0'],
   x:'Чаша с 50-летним курильщиком перевешивает. Его вероятность страхового случая выше, поэтому выше и тариф. Страховщик управляет этим через андеррайтинг, повышающие коэффициенты, лимиты и перестрахование.',href:'#t4',go:'Решение задачи 4 ↓'}};
 const LABELS={book:['','Теория · 10 вопросов'],family:['','Семья под защитой'],rain:['','Риски'],coins:['1','Премия'],crowd:['2','1000 человек'],amb:['3','Выплата'],scales:['4','Сравнение рисков']};
 const cardBody=$('#cardBody');

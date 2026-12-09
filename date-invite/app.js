@@ -632,8 +632,14 @@ function renderFinal() {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ================= музыка: Гуф — Ice Baby (официальный плеер YouTube) ================= */
-const SONG = { id: '_zwH08PxxJY', title: 'Гуф — Ice Baby' };
+/* ================= музыка: Гуф — Ice Baby (официальный плеер YouTube, видео всегда видно) ================= */
+const SONG = { id: '_zwH08PxxJY', title: 'Гуф — Ice Baby', sub: 'наша песня 💗' };
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>',
+  on: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  off: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+};
 let player = null;
 function startMusic() {
   if ($('#music')) { try { player?.playVideo(); } catch {} return; }
@@ -641,21 +647,49 @@ function startMusic() {
   box.id = 'music';
   box.className = 'music';
   box.innerHTML = `
-    <div class="music-head"><span>🎶 ${SONG.title}</span><button type="button" id="musicClose" aria-label="Выключить музыку">✕</button></div>
-    <div class="music-frame"><div id="ytp"></div></div>`;
+    <div class="music-video"><div id="ytp"></div></div>
+    <div class="music-info">
+      <b>${SONG.title}</b>
+      <span>${SONG.sub}</span>
+      <i class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i>
+    </div>
+    <button type="button" class="music-btn" id="musicPlay" aria-label="Пауза">${ICON.pause}</button>
+    <button type="button" class="music-btn ghost" id="musicMute" aria-label="Выключить звук">${ICON.on}</button>`;
   document.body.appendChild(box);
-  $('#musicClose').addEventListener('click', () => { try { player?.stopVideo(); player?.destroy(); } catch {} player = null; box.remove(); });
+  document.body.classList.add('has-music');
+  const playBtn = $('#musicPlay');
+  const muteBtn = $('#musicMute');
+  const setPlaying = (on) => {
+    box.classList.toggle('playing', on);
+    playBtn.innerHTML = on ? ICON.pause : ICON.play;
+    playBtn.setAttribute('aria-label', on ? 'Пауза' : 'Играть');
+  };
+  playBtn.addEventListener('click', () => {
+    if (!player?.getPlayerState) return;
+    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  });
+  muteBtn.addEventListener('click', () => {
+    if (!player?.isMuted) return;
+    const m = player.isMuted();
+    m ? player.unMute() : player.mute();
+    muteBtn.innerHTML = m ? ICON.on : ICON.off;
+    muteBtn.setAttribute('aria-label', m ? 'Выключить звук' : 'Включить звук');
+  });
   const fallback = () => {
-    const f = box.querySelector('.music-frame');
-    if (f) f.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener">▶ Слушать на YouTube</a>`;
+    box.classList.add('failed');
+    const v = box.querySelector('.music-video');
+    if (v) v.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener" aria-label="Слушать на YouTube">${ICON.play}</a>`;
+    playBtn.remove(); muteBtn.remove();
+    box.querySelector('.music-info span').textContent = 'нажми ▶, чтобы послушать';
   };
   const make = () => {
     player = new YT.Player('ytp', {
       videoId: SONG.id,
       host: 'https://www.youtube-nocookie.com',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
       events: {
         onReady: (e) => { e.target.setVolume(70); e.target.playVideo(); },
+        onStateChange: (e) => setPlaying(e.data === 1),
         onError: () => fallback(),
       },
     });

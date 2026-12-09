@@ -42,28 +42,24 @@ const STEPS = [
       { e: '🍦', t: 'Мороженое', m: 'icecream', say: 'Три шарика! 🍦' },
       { e: '🍩', t: 'Пончики', m: 'donut', say: 'С посыпкой 🌈' },
       { e: '🍰', t: 'Чизкейк', m: 'cheesecake', say: 'Нью-Йорк, детка 🗽' },
-      { e: '💗', t: 'Ты и так сладкая', m: 'heart', say: 'Всё, я покраснел 😳' },
+      { e: '💗', t: 'Я и так сладкая', m: 'heart', say: 'Это точно, я покраснел 😳' },
     ],
   },
   {
     id: 'ride', label: 'Дорога', icon: '🚕', face: 'cool', bubble: 'Подготовил варианты 😎', list: true,
     title: 'Как <em>поедем</em>?', sub: 'Выбирай, как тебе комфортнее',
     options: [
-      { e: '🚕', t: 'Закажешь Комфорт+', say: 'Только лучшее 🚕' },
+      { e: '🚕', t: 'Такси', say: 'Вызову самое лучшее 🚕' },
       { e: '🚗', t: 'Заберёшь меня сам', say: 'Буду у подъезда 🚗' },
-      { e: '🫶', t: 'Пойдём пешком за ручку', say: 'Самый романтичный 🫶' },
+      { e: '🫶', t: 'Пешком за ручку', say: 'Самый романтичный 🫶' },
     ],
-  },
-  {
-    id: 'pay', label: 'Платит', icon: '💸', face: 'shock', bubble: 'Ну-у… 👀', list: true, auto: true,
-    title: 'Важный момент 🤔<br>А кто <em>платит</em>?', sub: 'Вариантов, конечно, много…',
-    options: [{ e: '😌', t: 'Конечно, ты — ты же пригласил!', v: 'ты, конечно 😌', say: 'Справедливо 😅' }],
   },
   { id: 'when', label: 'Когда', icon: '🗓️', face: 'happy', bubble: 'Уже считаю часы ⏳', kind: 'when', title: 'Когда <em>встречаемся</em>?', sub: 'Выбери день и время' },
   { id: 'love', label: 'Жду', icon: '💘', face: 'think', bubble: 'Честно-честно? 👀', kind: 'slider', title: 'И последний вопрос… 😏<br>Насколько ты <em>ждёшь</em> нашу встречу?', sub: 'Тяни сердечко' },
 ];
-const DAYS = ['Сегодня', 'Завтра', 'В пятницу', 'В субботу', 'В воскресенье'];
-const TIMES = ['18:00', '19:00', '20:00', '21:00'];
+const DAYS = ['Пятница', 'Суббота'];
+// каждый час с 22:00 до 16:00 (через ночь)
+const TIMES = [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
 const NO_LINES = ['Не-а 😏', 'Мимо!', 'Попробуй ещё 😜', 'Кнопка устала…', 'Ладно, жми 😈'];
 
 const answers = {};
@@ -258,6 +254,7 @@ const content = $('#content');
 let noTries = 0;
 
 function renderAsk() {
+  document.querySelectorAll('body > #noBtn').forEach((b) => b.remove());
   stepIndex = -1;
   dots();
   showModel(null);
@@ -280,6 +277,7 @@ function renderAsk() {
   const no = $('#noBtn');
   yes.style.transform = `scale(${Math.min(1 + noTries * 0.12, 1.7)})`;
   yes.addEventListener('click', () => {
+    no.remove();
     face('joy');
     confetti(60);
     bg.burst();
@@ -295,6 +293,7 @@ function renderAsk() {
     const pad = 16;
     const x = pad + Math.random() * (innerWidth - r.width - pad * 2);
     const y = pad + Math.random() * (innerHeight - r.height - pad * 2);
+    if (no.parentElement !== document.body) document.body.appendChild(no); // fixed относительно экрана, поверх всего
     no.classList.add('runaway');
     no.style.left = x + 'px';
     no.style.top = y + 'px';
@@ -415,7 +414,7 @@ function renderWhen(s, backBtn) {
         box.querySelectorAll('.chip').forEach((x) => x.classList.remove('sel'));
         c.classList.add('sel');
         pick[keyName] = v;
-        say(keyName === 'day' ? `${v}? Отлично!` : `${v} — идеально ✨`, 1500);
+        say(keyName === 'day' ? `${v} — отлично!` : `${v} — идеально ✨`, 1500);
         $('#next').disabled = !(pick.day && pick.time);
       });
       box.appendChild(c);
@@ -537,7 +536,6 @@ function renderFinal() {
       </div>
       <div class="share">
         <a class="btn" id="tg" target="_blank" rel="noopener">Отправить в Telegram ✈️</a>
-        <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp 💬</a>
         <button class="btn btn-ghost" id="copy">Скопировать</button>
         <button class="btn btn-ghost" id="again">↺ Пройти заново</button>
       </div>
@@ -546,7 +544,6 @@ function renderFinal() {
   drawTicket($('#ticket'), planLines());
   const txt = shareText();
   $('#tg').href = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(txt)}`;
-  $('#wa').href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
   $('#copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(txt); toast('Скопировано 💌'); } catch { toast('Не удалось скопировать'); }
   });

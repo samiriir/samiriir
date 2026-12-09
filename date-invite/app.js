@@ -8,6 +8,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
 const FROM = (params.get('from') || '').trim().slice(0, 30);
 const TO = (params.get('to') ?? 'Лейла').trim().slice(0, 30);
+// куда отправлять ответ: Telegram-юзернейм (можно поменять параметром ?tg=)
+const TG = (params.get('tg') ?? 'slutslut').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
 
 /* ================= данные ================= */
 const STEPS = [
@@ -604,7 +606,7 @@ function renderFinal() {
       </div>
       <p class="swipe">← листай картинки →</p>
       <div class="share">
-        <a class="btn" id="tg" target="_blank" rel="noopener">Отправить в Telegram ✈️</a>
+        <a class="btn" id="tg" target="_blank" rel="noopener">Отправить ответ в Telegram ✈️</a>
         <button class="btn btn-ghost" id="copy">Скопировать</button>
         <button class="btn btn-ghost" id="again">↺ Пройти заново</button>
       </div>
@@ -612,7 +614,9 @@ function renderFinal() {
   $('.wrap').after(wrap);
   drawTicket($('#ticket'), planLines());
   const txt = shareText();
-  $('#tg').href = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(txt)}`;
+  $('#tg').href = TG
+    ? `https://t.me/${TG}?text=${encodeURIComponent(txt)}`
+    : `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(txt)}`;
   $('#copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(txt); toast('Скопировано 💌'); } catch { toast('Не удалось скопировать'); }
   });
@@ -670,6 +674,7 @@ $('#makerForm').addEventListener('submit', async (e) => {
   const fd = new FormData(e.target);
   const u = new URL(location.href.split('?')[0]);
   ['from', 'to'].forEach((k) => { const v = String(fd.get(k) || '').trim(); if (v || k === 'to') u.searchParams.set(k, v); });
+  u.searchParams.set('tg', ''); // чужие приглашения — не в мой чат
   const link = u.toString();
   $('#makerOut').textContent = link;
   try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована — отправляй! 💌'); } catch { toast('Скопируй ссылку ниже'); }

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Риски в личном страховании — 4 задачи с решениями</title>
+<meta name="description" content="Практические задачи по управлению рисками в личном страховании: страховая премия, оценка риска заболевания, страховая выплата, сравнение рисков. Решения, калькуляторы, 3D-сцена, эскизы, фото и данные по Узбекистану.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: практикум по страхованию, снятый как кино: точные расчёты, спокойная подача.
+   IDEA: дождь из рисков над ночным городом, семья под светящимся куполом страховой защиты.
+   COLOUR: ночной синий, янтарь = деньги, бирюза = защита, коралл = риск.
+   TYPE: Forum — титры, Golos Text — текст, Caveat — подписи на эскизах. */
+:root{color-scheme:dark;--bg:#060d16;--bg2:#0a1622;--panel:rgba(12,28,42,.74);--ink:#eaf0f2;--soft:#97a9b4;--line:rgba(151,169,180,.2);
+--gold:#f2b35a;--teal:#46c6c2;--risk:#ff6b5a;--paper:#f4eddd;--pencil:#2a2622}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h2{font:400 clamp(30px,4vw,50px)/1.04 Forum,Georgia,serif;text-transform:uppercase;letter-spacing:.06em;color:#f7f0e4;margin-bottom:12px}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--gold)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{max-width:1240px;margin:0 auto}
+.band{padding:clamp(44px,6vw,96px) max(5vw,16px);position:relative}
+.band+.band{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(242,179,90,.35),transparent) 1}
+.alt{background:radial-gradient(ellipse at 80% 0%,rgba(70,198,194,.13),transparent 60%),radial-gradient(ellipse at 0% 100%,rgba(242,179,90,.07),transparent 55%),#08131d}
+.kick{font:600 12px/1 "Golos Text";letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:block}
+.lead{color:var(--soft);font-size:17px;max-width:64ch}
+/* nav */
+nav.top{position:sticky;top:0;z-index:30;background:rgba(4,9,15,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(242,179,90,.18)}
+nav.top .in{display:flex;align-items:center;gap:6px 20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+nav.top b{font:400 19px Forum,serif;letter-spacing:.12em;text-transform:uppercase;margin-right:auto;color:#f7f0e4}
+nav.top .links{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav.top a{color:var(--soft);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+nav.top a:hover,nav.top a[aria-current=true]{color:var(--ink);border-color:var(--gold)}
+@media (max-width:760px){nav.top .links{display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;width:100%;scrollbar-width:none}nav.top a{white-space:nowrap}}
+/* hero */
+.hero{position:relative;height:min(100svh,900px);min-height:560px;overflow:hidden;background:#03070c}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hero canvas:active{cursor:grabbing}
+.hero .fallback{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(242,179,90,.18),transparent 50%),linear-gradient(#071321,#03070c)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.65));z-index:1}
+.grain{position:absolute;inset:-50%;pointer-events:none;z-index:2;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}}
+.bar{position:absolute;left:0;right:0;height:5.5vh;background:#000;z-index:3;pointer-events:none}.bar.t{top:0}.bar.b{bottom:0}
+.title{position:absolute;left:max(5vw,16px);bottom:calc(5.5vh + 26px);z-index:4;max-width:560px;transition:opacity .5s}
+.title h1{font:400 clamp(34px,5.4vw,72px)/.98 Forum,Georgia,serif;text-transform:uppercase;letter-spacing:.05em;color:#fbf4e6;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.title p{color:#c8d4da;margin-top:14px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid rgba(242,179,90,.55);background:rgba(242,179,90,.14);color:#fff;text-decoration:none;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(242,179,90,.28)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.04)}
+.hero.focus .title{opacity:0;pointer-events:none}
+.lab{position:absolute;z-index:4;transform:translate(-50%,-100%);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(6,13,22,.78);border:1px solid rgba(242,179,90,.5);color:#fff;cursor:pointer;white-space:nowrap;transition:opacity .3s,background .2s}
+.lab:hover,.lab[aria-pressed=true]{background:rgba(242,179,90,.9);color:#140d02}
+.lab small{opacity:.75;font-weight:500;margin-right:6px}
+.hero.focus .lab:not([aria-pressed=true]){opacity:.45}
+.card3d{position:absolute;right:max(3vw,14px);top:calc(5.5vh + 18px);bottom:calc(5.5vh + 18px);width:min(380px,40vw);z-index:5;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:18px;overflow:auto;transform:translateX(calc(100% + 40px));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.hero.focus .card3d{transform:none}
+.card3d .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.4);cursor:pointer;z-index:2}
+.card3d figure{margin:-18px -18px 14px;position:relative}
+.card3d figure img{width:100%;height:190px;object-fit:cover;display:block;border-radius:18px 18px 0 0}
+.card3d figcaption{font-size:11px;color:var(--soft);padding:6px 18px 0}
+.card3d .big{font:400 34px/1 Forum,serif;color:var(--gold);margin:6px 0 10px}
+.hint{position:absolute;z-index:4;right:max(5vw,16px);bottom:calc(5.5vh + 22px);font-size:13px;color:#b9c6cd;text-shadow:0 2px 8px #000;transition:opacity .4s}
+.hero.focus .hint{opacity:0}
+@media (max-width:900px){.card3d{left:12px;right:12px;width:auto;top:auto;max-height:56%;transform:translateY(calc(100% + 40px))}.hint{display:none}.title{right:16px}}
+/* summary tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}}
+.tile{display:block;text-decoration:none;color:inherit;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.tile:hover{transform:translateY(-3px);border-color:rgba(242,179,90,.5)}
+.tile .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.tile .v{font:400 28px/1.1 Forum,serif;color:var(--gold);margin:8px 0 6px}
+.tile p{font-size:14px;color:var(--soft);margin:0}
+/* task layout */
+.task{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:20px}
+@media (max-width:980px){.task{grid-template-columns:1fr}}
+.cond{padding:16px 18px;border-left:3px solid var(--gold);background:rgba(242,179,90,.07);border-radius:0 12px 12px 0;margin-bottom:20px}
+.cond p{margin:0}
+.q{margin:22px 0 0;padding:18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.q h3{display:flex;gap:10px;align-items:baseline}
+.q h3 i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#140d02;font-size:14px}
+.f{font:500 17px/1.5 "Golos Text";padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.3);border:1px dashed rgba(242,179,90,.35);margin:10px 0}
+.f b{color:var(--gold)}
+.ans{color:#fff;font-weight:600}
+.ans mark{background:none;color:var(--gold)}
+ul.m{margin:8px 0 12px;padding-left:0;list-style:none;display:grid;gap:8px}
+ul.m li{padding-left:26px;position:relative}
+ul.m li:before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:10px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+ul.m b{color:#fff}
+.side{display:grid;gap:18px;align-content:start}
+.box{border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:18px}
+.box h3{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;margin:12px 0}
+.ctrl label{font-size:14px;color:var(--soft)}
+.ctrl output{font-weight:700;color:#fff}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--soft);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#140d02;font-weight:600}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.res div{padding:12px;border-radius:12px;background:rgba(0,0,0,.28)}
+.res small{display:block;color:var(--soft);font-size:12px}
+.res b{font:400 24px/1.2 Forum,serif;color:var(--gold)}
+.res b.t{color:var(--teal)}.res b.r{color:var(--risk)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:12px "Golos Text",sans-serif;fill:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* sketch */
+.sketch{background:var(--paper);border-radius:14px;padding:10px;position:relative;box-shadow:inset 0 0 40px rgba(120,90,40,.18)}
+.sketch svg{width:100%;height:auto;display:block}
+.sketch .tag{position:absolute;top:10px;right:14px;font:700 15px Caveat,cursive;color:#8a5a1c}
+.sketch text{font-family:Caveat,cursive;fill:var(--pencil)}
+/* photo */
+.ph{margin:0;border-radius:16px;overflow:hidden;background:#0b1520;border:1px solid var(--line)}
+.ph img{width:100%;height:240px;object-fit:cover;display:block}
+.ph figcaption{font-size:12px;color:var(--soft);padding:8px 12px}
+/* people grid */
+#pool{width:100%;height:auto;display:block;border-radius:10px;background:rgba(0,0,0,.3)}
+/* data */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.kpis{grid-template-columns:1fr}}
+.kpi{padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.kpi .v{font:400 38px/1 Forum,serif;color:#fff}
+.kpi .v small{font-size:18px;color:var(--soft);margin-left:4px}
+.kpi .l{color:var(--soft);font-size:14px;margin-top:8px}
+.kpi .s{font-size:12px;color:#6f8591;margin-top:8px}
+.kpi .why{font-size:14px;margin-top:10px;color:#d8e2e6;border-top:1px solid var(--line);padding-top:10px}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.note{font-size:14px;color:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px}
+footer{padding:40px max(5vw,16px) 60px;color:var(--soft);font-size:14px;background:#04090f}
+footer h3{color:#fff;font-size:16px;margin:18px 0 8px}
+footer ul{padding-left:18px;margin:0}
+footer li{margin:4px 0}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Разделы"><div class="in"><b>Страховой практикум</b><div class="links">
+<a href="#scene">Сцена</a><a href="#t1">Задача 1</a><a href="#t2">Задача 2</a><a href="#t3">Задача 3</a><a href="#t4">Задача 4</a><a href="#data">Данные</a><a href="#src">Источники</a></div></div></nav>
+
+<header class="hero" id="scene">
+ <div class="fallback"></div>
+ <canvas id="gl" aria-label="3D-сцена: семья под куполом страховой защиты, вокруг объекты четырёх задач. Нажмите на объект, чтобы приблизить его."></canvas>
+ <div class="grain"></div><div class="bar t"></div><div class="bar b"></div>
+ <div class="title">
+  <span class="kick">Практикум · раздел 2 · задачи с расчётами</span>
+  <h1>Риски в&nbsp;личном страховании</h1>
+  <p>Четыре задачи с полными решениями, калькуляторами, эскизами и данными по Узбекистану. Дождь в сцене — это риски, купол — страховая защита. Нажмите на объект, и камера подлетит к нему.</p>
+  <div class="cta"><a class="btn" href="#answers">Ответы коротко ↓</a><a class="btn ghost" href="#t1">Решения по шагам</a></div>
+ </div>
+ <div class="hint">Перетаскивайте сцену · нажмите на объект</div>
+ <aside class="card3d" id="card3d" aria-live="polite"><button class="x" id="x3d" aria-label="Закрыть и вернуть камеру">✕</button><div id="cardBody"></div></aside>
+</header>
+
+<section class="band" id="answers"><div class="in reveal">
+ <span class="kick">Ответы коротко</span>
+ <h2>Четыре задачи, четыре вывода</h2>
+ <p class="lead">Ниже итоговые числа. Под каждой плашкой есть подробное решение с формулами, ответы на все пункты задания и интерактивный расчёт.</p>
+ <div class="tiles">
+  <a class="tile" href="#t1"><span class="k">Задача 1 · премия</span><div class="v num">2 000 000 сум</div><p>в год за защиту на 100 млн сум (тариф 2%)</p></a>
+  <a class="tile" href="#t2"><span class="k">Задача 2 · риск болезни</span><div class="v num">50 случаев</div><p>и 1 млрд сум ожидаемых выплат на 1000 человек</p></a>
+  <a class="tile" href="#t3"><span class="k">Задача 3 · выплата</span><div class="v num">15 000 000 сум</div><p>выплата; 35 млн сум из страховой суммы не выплачиваются</p></a>
+  <a class="tile" href="#t4"><span class="k">Задача 4 · сравнение</span><div class="v">У второго выше</div><p>50 лет и вредные привычки: выше вероятность и тариф</p></a>
+ </div>
+</div></section>
+
+<!-- ЗАДАЧА 1 -->
+<section class="band alt" id="t1"><div class="in reveal">
+ <span class="kick">Задача 1</span><h2>Расчёт страховой премии</h2>
+ <div class="task">
+  <div>
+   <div class="cond"><p><b>Условие.</b> Гражданин заключил договор страхования жизни на сумму 100 000 000 сум. Страховой тариф составляет 2% от страховой суммы.</p></div>
+   <p>Страховая премия — это плата за страхование. Она считается как страховая сумма, умноженная на тариф: <i>П = СС × Т</i>.</p>
+   <div class="q"><h3><i>1</i>Размер страховой премии</h3>
+    <div class="f">П = <b>100 000 000</b> × <b>2%</b> = 100 000 000 × 0,02 = <b>2 000 000 сум</b></div>
+    <p class="ans">Страховая премия равна <mark>2 000 000 сум</mark>.</p></div>
+   <div class="q"><h3><i>2</i>Сколько платить за год</h3>
+    <p>Тариф задан в процентах от страховой суммы за год, поэтому годовой взнос равен премии: <span class="ans"><mark>2 000 000 сум в год</mark></span>.</p>
+    <div class="f">в месяц: 2 000 000 ÷ 12 ≈ <b>166 667 сум</b> · в квартал: 2 000 000 ÷ 4 = <b>500 000 сум</b></div>
+    <p>Помесячная и поквартальная оплата возможна, если договор её допускает. Часто при рассрочке страховщик добавляет небольшую надбавку.</p></div>
+   <div class="q"><h3><i>3</i>Какую защиту даёт договор</h3>
+    <p>За 2 млн сум в год гражданин получает защиту на 100 млн сум. Это в <b>50 раз</b> больше годового взноса. Защита действует с первого дня договора.</p>
+    <ul class="m">
+     <li><b>Риск смерти.</b> При страховом случае семья (выгодоприобретатели) получает 100 млн сум. Деньги закрывают потерю дохода кормильца, долги и кредиты, расходы на учёбу детей.</li>
+     <li><b>Дожитие (в накопительном договоре).</b> Если договор накопительный, по окончании срока застрахованный сам получает страховую сумму.</li>
+     <li><b>Перенос риска.</b> Крупный случайный убыток заменяется небольшим заранее известным платежом. Семья не тратит сбережения и не берёт долги.</li>
+     <li><b>Планирование.</b> Взнос фиксирован, его легко заложить в семейный бюджет.</li>
+    </ul></div>
+  </div>
+  <div class="side">
+   <div class="box"><h3>Калькулятор премии</h3>
+    <div class="ctrl"><label for="s1">Страховая сумма</label><input id="s1" type="range" min="10000000" max="500000000" step="5000000" value="100000000"><output id="s1o" class="num"></output></div>
+    <div class="ctrl"><label for="r1">Тариф</label><input id="r1" type="range" min="0.2" max="6" step="0.1" value="2"><output id="r1o" class="num"></output></div>
+    <div class="res"><div><small>Премия в год</small><b class="num" id="p1y"></b></div><div><small>В месяц</small><b class="num t" id="p1m"></b></div><div><small>Защита на 1 сум взноса</small><b class="num" id="p1x"></b></div></div>
+   </div>
+   <div class="box"><h3>Взносы за годы и страховая сумма</h3>
+    <svg class="chart" id="c1" viewBox="0 0 520 250" role="img" aria-label="Накопленные взносы по годам в сравнении со страховой суммой"></svg>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Сумма уплаченных взносов</span><span><i style="background:var(--teal)"></i>Страховая сумма (защита)</span></div>
+    <p style="font-size:14px;color:var(--soft);margin:8px 0 0" id="c1t"></p>
+   </div>
+   <div class="sketch"><span class="tag">эскиз · схема договора</span><svg viewBox="0 0 520 300" id="sk1" aria-label="Эскиз схемы договора страхования жизни"></svg></div>
+   <figure class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Citizen_SLD-100NR_calculator.jpg/960px-Citizen_SLD-100NR_calculator.jpg" alt="Калькулятор" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>Премия = сумма × тариф. Фото: <a href="https://commons.wikimedia.org/wiki/File:Citizen_SLD-100NR_calculator.jpg" target="_blank" rel="noopener">LoMit</a>, CC BY-SA 4.0</figcaption></figure>
+  </div>
+ </div>
+</div></section>
+
+<!-- ЗАДАЧА 2 -->
+<section class="band" id="t2"><div class="in reveal">
+ <span class="kick">Задача 2</span><h2>Оценка риска заболевания</h2>
+ <div class="task">
+  <div>
+   <div class="cond"><p><b>Условие.</b> Страховая компания анализирует группу из 1 000 застрахованных лиц. Вероятность страхового случая (серьёзного заболевания) — 5%. Средняя страховая выплата — 20 000 000 сум.</p></div>
+   <div class="q"><h3><i>1</i>Ожидаемое количество страховых случаев</h3>
+    <div class="f">N = n × p = <b>1 000</b> × <b>0,05</b> = <b>50 случаев</b></div>
+    <p class="ans">Ожидается <mark>50 страховых случаев</mark> в год.</p></div>
+   <div class="q"><h3><i>2</i>Ожидаемая сумма выплат</h3>
+    <div class="f">В = N × S = <b>50</b> × <b>20 000 000</b> = <b>1 000 000 000 сум</b></div>
+    <p class="ans">Ожидаемые выплаты равны <mark>1 000 000 000 сум (1 млрд)</mark>.</p>
+    <p>На одного застрахованного это 1 000 000 сум (1 млрд ÷ 1000). Столько составляет нетто-премия, то есть «чистая» цена риска без расходов страховщика.</p>
+    <p>Но 50 — это только среднее. Реальное число случаев колеблется. Число заболевших подчиняется биномиальному закону:</p>
+    <div class="f">σ = √(n·p·(1−p)) = √(1000 · 0,05 · 0,95) = √47,5 ≈ <b>6,9 случая</b></div>
+    <p>С вероятностью 95% случаев будет от 37 до 64. Если страховщик соберёт ровно 1 млрд, примерно в половине лет (52%) выплаты окажутся не меньше собранного. Поэтому к нетто-премии добавляют <b>рисковую надбавку</b>. Чтобы покрыть выплаты с надёжностью 95%, нужен запас на 62 случая. Это 1,24 млрд сум, или 1 240 000 сум с человека.</p></div>
+   <div class="q"><h3><i>3</i>Как управлять этим риском</h3>
+    <ul class="m">
+     <li><b>Андеррайтинг.</b> Анкета и медосмотр при приёме, чтобы цена соответствовала здоровью клиента.</li>
+     <li><b>Период ожидания (3–6 мес.).</b> Защита от тех, кто покупает полис, уже зная о болезни.</li>
+     <li><b>Франшиза и соплатёж.</b> Мелкие расходы клиент оплачивает сам, а страховщик берёт на себя крупные.</li>
+     <li><b>Лимиты и исключения.</b> Предел выплаты по каждому заболеванию и список рисков, которые не покрываются.</li>
+     <li><b>Рисковая надбавка и резервы.</b> Запас сверх 1 млрд на неблагоприятный год.</li>
+     <li><b>Перестрахование.</b> Часть крупных убытков (например, сверх 62 случаев) передаётся перестраховщику.</li>
+     <li><b>Профилактика.</b> Бесплатный чек-ап и скидки за здоровый образ жизни снижают саму вероятность p.</li>
+     <li><b>Рост портфеля.</b> Это закон больших чисел. Разброс относительно среднего при 1000 застрахованных равен ±13,8%, а при 10 000 — всего ±4,4%.</li>
+    </ul></div>
+  </div>
+  <div class="side">
+   <div class="box"><h3>1000 застрахованных: кто заболеет</h3>
+    <canvas id="pool" width="1000" height="420" aria-label="Сетка из 1000 точек, выделены заболевшие"></canvas>
+    <div class="legend"><span><i style="background:var(--risk)"></i>Страховой случай</span><span><i style="background:#3d5361"></i>Здоров</span></div>
+    <div class="ctrl"><label for="n2">Группа</label><input id="n2" type="range" min="200" max="5000" step="100" value="1000"><output id="n2o" class="num"></output></div>
+    <div class="ctrl"><label for="p2">Вероятность</label><input id="p2" type="range" min="0.5" max="15" step="0.5" value="5"><output id="p2o" class="num"></output></div>
+    <div class="ctrl"><label for="s2">Средняя выплата</label><input id="s2" type="range" min="5000000" max="60000000" step="1000000" value="20000000"><output id="s2o" class="num"></output></div>
+    <div class="res"><div><small>Ожидаемо случаев</small><b class="num r" id="e2n"></b></div><div><small>Ожидаемые выплаты</small><b class="num" id="e2s"></b></div><div><small>Нетто-премия с человека</small><b class="num t" id="e2p"></b></div></div>
+    <div style="margin-top:12px"><button class="btn ghost" id="sim2" type="button">▶ Смоделировать год</button> <span id="sim2t" style="font-size:14px;color:var(--soft)"></span></div>
+   </div>
+   <div class="box"><h3>Распределение числа случаев</h3>
+    <svg class="chart" id="c2" viewBox="0 0 520 250" role="img" aria-label="Биномиальное распределение числа страховых случаев"></svg>
+    <div class="legend"><span><i style="background:var(--teal)"></i>Вероятность ровно k случаев</span><span><i style="background:var(--gold)"></i>Среднее</span><span><i style="background:var(--risk)"></i>Граница 95%</span></div>
+   </div>
+   <div class="sketch"><span class="tag">эскиз · пул рисков</span><svg viewBox="0 0 520 300" id="sk2" aria-label="Эскиз: взносы многих людей образуют фонд, из которого платят заболевшим"></svg></div>
+   <figure class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Doctor_examines_patient_with_stethoscope.jpg/960px-Doctor_examines_patient_with_stethoscope.jpg" alt="Врач осматривает пациентку в больничной палате" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>Медицинское обследование. Фото: <a href="https://commons.wikimedia.org/wiki/File:Doctor_examines_patient_with_stethoscope.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, public domain</figcaption></figure>
+  </div>
+ </div>
+</div></section>
+
+<!-- ЗАДАЧА 3 -->
+<section class="band alt" id="t3"><div class="in reveal">
+ <span class="kick">Задача 3</span><h2>Расчёт страховой выплаты</h2>
+ <div class="task">
+  <div>
+   <div class="cond"><p><b>Условие.</b> Гражданин застраховал здоровье на 50 000 000 сум. В результате несчастного случая ему причинён вред здоровью. По условиям договора выплата составляет 30% от страховой суммы.</p></div>
+   <div class="q"><h3><i>1</i>Размер страховой выплаты</h3>
+    <div class="f">В = СС × % = <b>50 000 000</b> × <b>30%</b> = 50 000 000 × 0,3 = <b>15 000 000 сум</b></div>
+    <p class="ans">Страховая выплата равна <mark>15 000 000 сум</mark>.</p></div>
+   <div class="q"><h3><i>2</i>Сумма, не покрытая выплатой</h3>
+    <div class="f">50 000 000 − 15 000 000 = <b>35 000 000 сум</b> (70% страховой суммы)</div>
+    <p class="ans">Не выплачивается <mark>35 000 000 сум</mark> из страховой суммы.</p>
+    <p>Важно: выплата по страхованию от несчастного случая — это фиксированный процент по таблице, а не возмещение фактических расходов. Если лечение и потерянная зарплата обойдутся дороже 15 млн сум, разницу человек покроет сам. При этом остаток страховой суммы (35 млн) обычно продолжает действовать по договору на случай новых травм.</p></div>
+   <div class="q"><h3><i>3</i>Почему важно читать условия договора</h3>
+    <p>Размер выплаты определяет не сумма в полисе, а правила страхования. Что проверить до подписания:</p>
+    <ul class="m">
+     <li><b>Таблица выплат.</b> Сколько процентов страховой суммы платят за перелом, ожог, сотрясение, инвалидность.</li>
+     <li><b>Перечень рисков и исключения.</b> Например, травмы в состоянии опьянения, при занятиях опасным спортом или умышленные травмы.</li>
+     <li><b>Франшиза.</b> Есть ли сумма или срок лечения, ниже которых ничего не платят.</li>
+     <li><b>Сроки и документы.</b> За сколько дней сообщить о случае и какие справки нужны.</li>
+     <li><b>Территория и время.</b> Действует ли полис круглосуточно, на работе, в поездках.</li>
+     <li><b>Страховая сумма.</b> Уменьшается ли она после выплаты и как пополнить её.</li>
+    </ul>
+    <p>Не прочитав договор, человек может рассчитывать на 50 млн, а получить 15 млн или вовсе отказ.</p></div>
+  </div>
+  <div class="side">
+   <div class="box"><h3>Калькулятор выплаты</h3>
+    <div class="ctrl"><label for="s3">Страховая сумма</label><input id="s3" type="range" min="5000000" max="200000000" step="5000000" value="50000000"><output id="s3o" class="num"></output></div>
+    <div class="ctrl"><label for="r3">% по таблице</label><input id="r3" type="range" min="1" max="100" step="1" value="30"><output id="r3o" class="num"></output></div>
+    <div style="display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center">
+     <svg viewBox="0 0 120 120" id="d3" aria-label="Доля выплаты от страховой суммы"></svg>
+     <div class="res" style="margin:0"><div><small>Выплата</small><b class="num t" id="v3"></b></div><div><small>Не покрыто</small><b class="num r" id="u3"></b></div></div>
+    </div>
+   </div>
+   <div class="sketch"><span class="tag">эскиз · травма и выплата</span><svg viewBox="0 0 520 320" id="sk3" aria-label="Эскиз: человек с травмой руки и шкала выплаты 30 процентов"></svg></div>
+   <figure class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Ambulance_Uzbekistan_01.jpg/960px-Ambulance_Uzbekistan_01.jpg" alt="Машина скорой помощи в Узбекистане" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>Скорая помощь, Узбекистан. Фото: <a href="https://commons.wikimedia.org/wiki/File:Ambulance_Uzbekistan_01.jpg" target="_blank" rel="noopener">Dickelbers</a>, CC BY 4.0</figcaption></figure>
+   <figure class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Bandaged_orthopedic_plaster_splint.jpg/960px-Bandaged_orthopedic_plaster_splint.jpg" alt="Рука в гипсовой лонгете" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>Гипсовая лонгета после травмы. Фото: <a href="https://commons.wikimedia.org/wiki/File:Bandaged_orthopedic_plaster_splint.jpg" target="_blank" rel="noopener">Acabashi</a>, CC BY-SA 4.0</figcaption></figure>
+  </div>
+ </div>
+</div></section>
+
+<!-- ЗАДАЧА 4 -->
+<section class="band" id="t4"><div class="in reveal">
+ <span class="kick">Задача 4</span><h2>Сравнение страховых рисков</h2>
+ <div class="task">
+  <div>
+   <div class="cond"><p><b>Условие.</b> Два человека оформили страхование жизни. Первый — 25 лет, без вредных привычек. Второй — 50 лет, с вредными привычками. Страховщик применяет разные тарифы в зависимости от возраста и здоровья.</p></div>
+   <div class="q"><h3><i>1</i>У кого вероятность риска выше</h3>
+    <p class="ans">Вероятность выше <mark>у второго гражданина</mark> (50 лет, вредные привычки).</p>
+    <p>Работают два фактора сразу:</p>
+    <ul class="m">
+     <li><b>Возраст.</b> По закону Гомпертца смертность взрослых примерно удваивается каждые 8 лет. Разница в 25 лет даёт множитель около 2<sup>25/8</sup> ≈ 9.</li>
+     <li><b>Вредные привычки.</b> Курение и злоупотребление алкоголем повышают риск сердечно-сосудистых болезней, рака, диабета и болезней лёгких. В Узбекистане от этих четырёх групп болезней в возрасте 30–70 лет умирает 24,6% людей (данные Всемирного банка, 2021).</li>
+    </ul>
+    <p>По условной модели справа риск второго примерно в 20 раз выше, чем у первого. Модель учебная, у каждой компании свои таблицы.</p></div>
+   <div class="q"><h3><i>2</i>Почему тарифы отличаются</h3>
+    <ul class="m">
+     <li><b>Принцип эквивалентности.</b> Взносы должны соответствовать ожидаемым выплатам: нетто-ставка = вероятность × выплата. Если вероятность выше, то и ставка выше.</li>
+     <li><b>Справедливость.</b> Каждый платит за свой риск, а не за чужой.</li>
+     <li><b>Защита от антиселекции.</b> При одном тарифе для всех молодые и здоровые переплачивали бы и уходили, а в портфеле оставались бы клиенты с высоким риском. Компании пришлось бы поднимать цену для всех.</li>
+     <li><b>Срок защиты.</b> Для 50-летнего вероятность наступления случая в течение срока договора выше, а лет на накопление резерва меньше.</li>
+    </ul></div>
+   <div class="q"><h3><i>3</i>Методы управления рисками страховщика</h3>
+    <ul class="m">
+     <li><b>Андеррайтинг.</b> Анкета, медосмотр, анализы и сведения о привычках клиента.</li>
+     <li><b>Дифференциация тарифа.</b> Повышающие коэффициенты за возраст и курение, скидки за здоровье.</li>
+     <li><b>Ограничения.</b> Предел страховой суммы, исключения, отсрочка начала ответственности, отказ при очень высоком риске.</li>
+     <li><b>Перестрахование</b> крупных сумм на жизнь.</li>
+     <li><b>Резервы и диверсификация.</b> Портфель из разных возрастов и профессий.</li>
+     <li><b>Профилактика.</b> Скидка тому, кто бросил курить, и программы чек-апа.</li>
+    </ul></div>
+  </div>
+  <div class="side">
+   <div class="box"><h3>Условная модель тарифа</h3>
+    <div class="ctrl"><label for="a4">Возраст</label><input id="a4" type="range" min="18" max="70" step="1" value="50"><output id="a4o" class="num"></output></div>
+    <div class="ctrl"><label>Привычки</label><span class="seg" id="h4"><button type="button" aria-pressed="false" data-v="0">нет</button><button type="button" aria-pressed="true" data-v="1">есть</button></span><span></span></div>
+    <svg class="chart" id="c4" viewBox="0 0 520 260" role="img" aria-label="Относительный риск в зависимости от возраста для людей с вредными привычками и без них"></svg>
+    <div class="legend"><span><i style="background:var(--teal)"></i>Без вредных привычек</span><span><i style="background:var(--risk)"></i>С вредными привычками</span></div>
+    <div class="res"><div><small>Риск к 25-летнему без привычек</small><b class="num r" id="k4"></b></div><div><small>Тариф (база 0,15%)</small><b class="num" id="t4r"></b></div><div><small>Взнос за 100 млн сум</small><b class="num t" id="t4p"></b></div></div>
+    <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Модель: риск = 2<sup>(возраст−25)/8</sup> × 2,5 при вредных привычках. Базовая ставка 0,15% условная, у реальных компаний тарифы другие.</p>
+   </div>
+   <div class="sketch"><span class="tag">эскиз · весы риска</span><svg viewBox="0 0 520 320" id="sk4" aria-label="Эскиз: весы, на которых 50-летний с вредными привычками перевешивает 25-летнего"></svg></div>
+   <figure class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Portrait%2C_man%2C_smoking%2C_cigarette_Fortepan_11621.jpg/960px-Portrait%2C_man%2C_smoking%2C_cigarette_Fortepan_11621.jpg" alt="Мужчина закуривает сигарету" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()" style="object-position:50% 30%"><figcaption>Курение — повышающий фактор тарифа. Фото: <a href="https://commons.wikimedia.org/wiki/File:Portrait,_man,_smoking,_cigarette_Fortepan_11621.jpg" target="_blank" rel="noopener">Fortepan / Wein Sarolta</a>, CC BY-SA 3.0</figcaption></figure>
+  </div>
+ </div>
+</div></section>
+
+<!-- ДАННЫЕ -->
+<section class="band alt" id="data"><div class="in reveal">
+ <span class="kick">Контекст · Узбекистан</span><h2>Данные, на которых держатся задачи</h2>
+ <p class="lead">Реальные показатели Всемирного банка по Узбекистану. Они показывают, почему для семьи важны страхование жизни и здоровья.</p>
+ <div class="kpis">
+  <div class="kpi"><div class="v num">72,5<small>года</small></div><div class="l">Ожидаемая продолжительность жизни при рождении</div><div class="meter"><i style="width:72.5%"></i></div><div class="s">2024 · SP.DYN.LE00.IN</div><div class="why">Мужчины 69,6, женщины 75,5 года. Разница в риске отражается в тарифах страхования жизни.</div></div>
+  <div class="kpi"><div class="v num">24,6<small>%</small></div><div class="l">Смертность от болезней сердца, рака, диабета и болезней лёгких в 30–70 лет</div><div class="meter"><i style="width:24.6%"></i></div><div class="s">2021 · SH.DYN.NCOM.ZS</div><div class="why">Эти болезни связаны с курением и образом жизни, поэтому привычки клиента повышают тариф (задача 4).</div></div>
+  <div class="kpi"><div class="v num">31,6<small>%</small></div><div class="l">Взрослых мужчин употребляют табак (всего взрослых 16,3%)</div><div class="meter"><i style="width:31.6%"></i></div><div class="s">2024 · SH.PRV.SMOK.MA, SH.PRV.SMOK</div><div class="why">Почти каждый третий мужчина попадает в группу повышенного риска при андеррайтинге.</div></div>
+  <div class="kpi"><div class="v num">196<small>на 1000</small></div><div class="l">Смертность взрослых мужчин 15–60 лет (женщин 115)</div><div class="meter"><i style="width:19.6%"></i></div><div class="s">2024 · SP.DYN.AMRT.MA, SP.DYN.AMRT.FE</div><div class="why">Около 1 из 5 мужчин не доживает до 60 лет. Это риск потери кормильца (задача 1).</div></div>
+  <div class="kpi"><div class="v num">64<small>%</small></div><div class="l">Доля расходов на здоровье, оплачиваемых из кармана населения</div><div class="meter"><i style="width:64%"></i></div><div class="s">2023 · SH.XPD.OOPC.CH.ZS</div><div class="why">Почти две трети расходов на лечение семьи платят сами. Медицинское страхование снижает этот удар (задача 2).</div></div>
+  <div class="kpi"><div class="v num">192<small>$ на чел.</small></div><div class="l">Текущие расходы на здравоохранение на душу населения</div><div class="meter"><i style="width:19.2%"></i></div><div class="s">2023 · SH.XPD.CHEX.PC.CD</div><div class="why">Общий уровень расходов на медицину в стране, в долларах США по текущему курсу.</div></div>
+ </div>
+ <p class="note">Источник: World Bank, World Development Indicators (api.worldbank.org), последние доступные значения на декабрь 2026 г. Коды показателей указаны в каждой карточке. Тарифы в задаче 4 условные и не относятся к конкретной страховой компании.</p>
+</div></section>
+
+<footer id="src"><div class="in">
+ <h3>Источники и лицензии</h3>
+ <ul>
+  <li>Условия задач — учебный комплекс «Управление рисками в личном страховании», раздел 2 «Практические задачи с расчётами».</li>
+  <li>Данные — World Bank, World Development Indicators, страна UZB.</li>
+  <li>Закон Гомпертца (удвоение смертности взрослых примерно каждые 8 лет) использован в задаче 4 как упрощённая учебная модель.</li>
+  <li>Фото (Wikimedia Commons): калькулятор — LoMit, CC BY-SA 4.0; осмотр пациента — public domain; скорая помощь в Узбекистане — Dickelbers, CC BY 4.0; гипсовая лонгета — Acabashi, CC BY-SA 4.0; курящий мужчина — Fortepan / Wein Sarolta, CC BY-SA 3.0; семья в Узбекистане — Sinchalak Musulmon, CC BY-SA 4.0; человек под зонтом — Emmanuelkwizera, CC BY-SA 4.0.</li>
+  <li>3D — three.js r128 (MIT). Шрифты Forum, Golos Text, Caveat — Google Fonts (OFL).</li>
+ </ul>
+ <p style="margin-top:18px">Учебный материал. Не является офертой и не заменяет правила страхования конкретной компании.</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

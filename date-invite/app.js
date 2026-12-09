@@ -629,7 +629,7 @@ function renderFinal() {
 }
 
 /* ================= музыка: Гуф — Ice Baby (официальный плеер YouTube) ================= */
-const SONG = { id: 'UQBKbbxlCuk', title: 'Гуф — Ice Baby' };
+const SONG = { id: '_zwH08PxxJY', title: 'Гуф — Ice Baby' };
 let player = null;
 function startMusic() {
   if ($('#music')) { try { player?.playVideo(); } catch {} return; }

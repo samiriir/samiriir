@@ -191,10 +191,32 @@ try { makeThumbs(); } catch (e) { console.warn('3D thumbs failed', e); }
   const w = document.createElement('div');
   w.className = `side ${n}`;
   w.setAttribute('aria-hidden', 'true');
-  w.innerHTML = `<img src="assets/${n}.png" alt="" draggable="false">`;
+  w.innerHTML = `<img src="assets/${n}-0.png" alt="" draggable="false">`;
   w.addEventListener('animationend', (e) => { if (e.animationName !== 'float') { w.classList.remove('jump', 'shake'); w.style.animationDelay = ''; } });
   $('#card').appendChild(w);
 });
+// на каждом экране — своя пара: assets/spidey-N.png + assets/kitty-N.png
+const SIDE_COUNT = 7;
+for (let k = 1; k < SIDE_COUNT; k++) ['spidey', 'kitty'].forEach((n) => { new Image().src = `assets/${n}-${k}.png`; });
+let sideToken = 0;
+function setSides(k) {
+  const token = ++sideToken;
+  ['spidey', 'kitty'].forEach((n, i) => {
+    const img = $(`.side.${n} img`);
+    const src = `assets/${n}-${k % SIDE_COUNT}.png`;
+    if (img.getAttribute('src') === src) return;
+    const pre = new Image();
+    pre.src = src;
+    (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      if (token !== sideToken) return;
+      img.src = src;
+      img.classList.remove('pop');
+      void img.offsetWidth;
+      img.style.animationDelay = i * 0.12 + 's';
+      img.classList.add('pop');
+    });
+  });
+}
 function cheer(kind = 'jump', who = ['spidey', 'kitty']) {
   who.forEach((n, i) => {
     const s = $(`.side.${n}`);
@@ -293,6 +315,7 @@ let noTries = 0;
 function renderAsk() {
   document.querySelectorAll('body > #noBtn').forEach((b) => b.remove());
   stepIndex = -1;
+  setSides(0);
   dots();
   showModel(null);
   face('happy');
@@ -376,6 +399,7 @@ $('#rethink').addEventListener('click', () => {
 function renderStep(i) {
   stepIndex = i;
   const s = STEPS[i];
+  setSides(i + 1);
   dots();
   clearAnno();
   face(s.face);
@@ -576,8 +600,6 @@ function renderFinal() {
         <figure class="polaroid pin"><img src="${PIN.hug}" alt="Hello Kitty и Человек-паук обнимаются" /><figcaption>обнимашки 🫂</figcaption></figure>
         <figure class="polaroid pin"><img src="${PIN.duo}" alt="Человек-паук и Hello Kitty стоят рядом" /><figcaption>это мы 🕷️🎀</figcaption></figure>
         <figure class="polaroid pin tall"><img src="${PIN.stickers}" alt="Стикеры Hello Kitty и Человек-паук" /><figcaption>стикеры для тебя 💌</figcaption></figure>
-        <figure class="polaroid"><img src="assets/couple.jpg" alt="Пара смеётся в кафе" /><figcaption>это будем мы ✨</figcaption></figure>
-        <figure class="polaroid"><img src="assets/illu.jpg" alt="Иллюстрация: свидание на мосту на закате" /><figcaption>наш вечер 🌇</figcaption></figure>
       </div>
       <p class="swipe">← листай картинки →</p>
       <div class="share">

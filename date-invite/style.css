@@ -223,8 +223,11 @@ h1 em, h2 em {
     drop-shadow(0 1px 0 #f6d3df) drop-shadow(0 2px 0 #eebccd) drop-shadow(0 3px 0 #e4a7bc)
     drop-shadow(0 16px 14px rgba(122, 33, 82, .35));
 }
+.side img { width: auto; max-width: 100%; max-height: 124px; }
 .side.spidey img { transform-origin: 70% 80%; }
-.side.kitty img { transform-origin: 30% 80%; }
+.side.kitty img { transform-origin: 30% 80%; margin-left: auto; }
+.side img.pop { animation: pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes pop { 0% { scale: .2; opacity: 0; } 60% { scale: 1.12; opacity: 1; } 100% { scale: 1; } }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 .side.jump { animation: hop .7s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-34px) rotate(-10deg) scale(1.08); } 70% { transform: translateY(0) scale(.95, 1.05); } 100% { transform: none; } }
@@ -232,6 +235,7 @@ h1 em, h2 em {
 @keyframes wobble { 20%, 60% { transform: translateX(-7px) rotate(-8deg); } 40%, 80% { transform: translateX(7px) rotate(8deg); } }
 @media (min-width: 900px) {
   .side { width: 170px; bottom: auto; top: 36%; }
+  .side img { max-height: 250px; }
   .side.spidey { left: -200px; }
   .side.kitty { right: -200px; }
 }

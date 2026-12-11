@@ -63,9 +63,9 @@ const STEPS = [
 ];
 // убрать варианты, скрытые настройкой сайта (например hide: ['Караоке', 'Боулинг'])
 if (Array.isArray(CFG.hide)) STEPS.forEach((st) => { if (st.options) st.options = st.options.filter((o) => !CFG.hide.includes(o.t)); });
-const DAYS = ['Пятница', 'Суббота'];
+const DAYS = Array.isArray(CFG.days) && CFG.days.length ? CFG.days : ['Пятница', 'Суббота'];
 // каждый час с 22:00 до 16:00 (через ночь)
-const TIMES = [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
+const TIMES = Array.isArray(CFG.times) && CFG.times.length ? CFG.times : [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
 // картинки с Pinterest (фан-арт Hello Kitty × Spider-Man), показываются прямо с pinimg.com
 const PIN = {
   hang: 'https://i.pinimg.com/736x/db/72/6b/db726bbe2811d8a08449d27879b14d28.jpg',
@@ -475,6 +475,7 @@ function renderWhen(s, backBtn) {
       ${backBtn}
     </div>`;
   const pick = { ...prev };
+  if (DAYS.length === 1) pick.day = DAYS[0]; // единственный день выбран сразу
   const fill = (id, list, keyName) => {
     const box = $(id, content);
     list.forEach((v) => {

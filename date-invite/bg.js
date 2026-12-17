@@ -5,8 +5,9 @@ import { heartGeometry } from './objects.js';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function createBackground(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // фон на весь экран: на телефоне без сглаживания и с меньшим разрешением, чтобы не тормозило
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: devicePixelRatio < 2 });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 600 ? 1.25 : 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
   camera.position.set(0, 0, 18);

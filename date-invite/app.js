@@ -84,8 +84,9 @@ const bg = createBackground($('#bg'));
 
 const hero = $('#hero');
 const modelBox = $('#modelBox');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// на телефоне рисуем в разрешении пониже — так 3D не мешает музыке и не тормозит
+const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 600 ? 1.5 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 modelBox.appendChild(renderer.domElement);
@@ -646,56 +647,82 @@ const ICON = {
   off: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
 };
 let player = null;
-function startMusic() {
-  if ($('#music')) { try { player?.playVideo(); } catch {} return; }
-  const box = document.createElement('div');
-  box.id = 'music';
-  box.className = 'music';
-  box.innerHTML = `
-    <div class="music-video"><div id="ytp"></div></div>
-    <div class="music-info">
-      <b>${SONG.title}</b>
-      <span>${SONG.sub}</span>
-      <i class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i>
-    </div>
-    <button type="button" class="music-btn" id="musicPlay" aria-label="Пауза">${ICON.pause}</button>
-    <button type="button" class="music-btn ghost" id="musicMute" aria-label="Выключить звук">${ICON.on}</button>`;
-  document.body.appendChild(box);
-  document.body.classList.add('has-music');
-  const playBtn = $('#musicPlay');
-  const muteBtn = $('#musicMute');
-  const setPlaying = (on) => {
-    box.classList.toggle('playing', on);
-    playBtn.innerHTML = on ? ICON.pause : ICON.play;
-    playBtn.setAttribute('aria-label', on ? 'Пауза' : 'Играть');
-  };
-  playBtn.addEventListener('click', () => {
-    if (!player?.getPlayerState) return;
-    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
-  });
-  muteBtn.addEventListener('click', () => {
-    if (!player?.isMuted) return;
-    const m = player.isMuted();
-    m ? player.unMute() : player.mute();
-    muteBtn.innerHTML = m ? ICON.on : ICON.off;
-    muteBtn.setAttribute('aria-label', m ? 'Выключить звук' : 'Включить звук');
-  });
-  const fallback = () => {
-    box.classList.add('failed');
-    const v = box.querySelector('.music-video');
-    if (v) v.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener" aria-label="Слушать на YouTube">${ICON.play}</a>`;
-    playBtn.remove(); muteBtn.remove();
-    box.querySelector('.music-info span').textContent = 'нажми ▶, чтобы послушать';
-  };
+let ytReady = false;
+let wantPlay = false;
+let tapTimer = 0;
+const musicBox = document.createElement('div');
+musicBox.id = 'music';
+musicBox.className = 'music pre';
+musicBox.innerHTML = `
+  <div class="music-video"><div id="ytp"></div></div>
+  <div class="music-info">
+    <b>${SONG.title}</b>
+    <span>${SONG.sub}</span>
+    <i class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i>
+  </div>
+  <button type="button" class="music-btn" id="musicPlay" aria-label="Играть">${ICON.play}</button>
+  <button type="button" class="music-btn ghost" id="musicMute" aria-label="Выключить звук">${ICON.on}</button>`;
+document.body.appendChild(musicBox);
+const playBtn = $('#musicPlay', musicBox);
+const muteBtn = $('#musicMute', musicBox);
+const musicSub = $('.music-info span', musicBox);
+const setPlaying = (on) => {
+  musicBox.classList.toggle('playing', on);
+  playBtn.innerHTML = on ? ICON.pause : ICON.play;
+  playBtn.setAttribute('aria-label', on ? 'Пауза' : 'Играть');
+};
+// телефон не дал включить звук сам — просим нажать на видео (это касание всегда работает)
+const setNeedsTap = (on) => {
+  musicBox.classList.toggle('needs-tap', on);
+  musicSub.textContent = on ? 'нажми на видео ▶, чтобы включить' : SONG.sub;
+};
+const checkStarted = (ms) => {
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => {
+    const st = player?.getPlayerState?.();
+    if (st !== 1 && st !== 3) setNeedsTap(true);
+  }, ms);
+};
+playBtn.addEventListener('click', () => {
+  if (!player?.getPlayerState) return;
+  if (player.getPlayerState() === 1) return player.pauseVideo();
+  player.playVideo();
+  checkStarted(1200);
+});
+muteBtn.addEventListener('click', () => {
+  if (!player?.isMuted) return;
+  const m = player.isMuted();
+  m ? player.unMute() : player.mute();
+  muteBtn.innerHTML = m ? ICON.on : ICON.off;
+  muteBtn.setAttribute('aria-label', m ? 'Выключить звук' : 'Включить звук');
+});
+function musicFallback() {
+  clearTimeout(tapTimer);
+  musicBox.classList.remove('needs-tap');
+  musicBox.classList.add('failed');
+  const v = musicBox.querySelector('.music-video');
+  if (v) v.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener" aria-label="Слушать на YouTube">${ICON.play}</a>`;
+  playBtn.remove(); muteBtn.remove();
+  musicSub.textContent = 'нажми ▶, чтобы послушать';
+}
+// плеер грузится заранее, пока она читает первый экран, — тогда «Да» сразу включает песню
+function preloadMusic() {
   const make = () => {
     player = new YT.Player('ytp', {
       videoId: SONG.id,
       host: 'https://www.youtube-nocookie.com',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
+      playerVars: { autoplay: 0, playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
       events: {
-        onReady: (e) => { e.target.setVolume(70); e.target.playVideo(); },
-        onStateChange: (e) => setPlaying(e.data === 1),
-        onError: () => fallback(),
+        onReady: (e) => {
+          ytReady = true;
+          e.target.setVolume(70);
+          if (wantPlay) { e.target.playVideo(); checkStarted(2000); }
+        },
+        onStateChange: (e) => {
+          setPlaying(e.data === 1);
+          if (e.data === 1 || e.data === 3) { clearTimeout(tapTimer); setNeedsTap(false); }
+        },
+        onError: musicFallback,
       },
     });
   };
@@ -703,9 +730,19 @@ function startMusic() {
   window.onYouTubeIframeAPIReady = make;
   const sc = document.createElement('script');
   sc.src = 'https://www.youtube.com/iframe_api';
-  sc.onerror = fallback;
+  sc.onerror = musicFallback;
   document.head.appendChild(sc);
 }
+// вызывается прямо в обработчике нажатия «Да»
+function startMusic() {
+  musicBox.classList.remove('pre');
+  document.body.classList.add('has-music');
+  if (wantPlay && player?.getPlayerState?.() === 1) return;
+  wantPlay = true;
+  if (ytReady) { try { player.playVideo(); } catch {} }
+  checkStarted(ytReady ? 1500 : 4000);
+}
+preloadMusic();
 
 /* ================= конструктор ссылки ================= */
 $('#makerForm').addEventListener('submit', async (e) => {

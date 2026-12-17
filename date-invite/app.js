@@ -696,14 +696,22 @@ muteBtn.addEventListener('click', () => {
   muteBtn.innerHTML = m ? ICON.on : ICON.off;
   muteBtn.setAttribute('aria-label', m ? 'Выключить звук' : 'Включить звук');
 });
+// ни одно видео не играет на сайте — без перехода на YouTube, просто сообщаем
 function musicFallback() {
   clearTimeout(tapTimer);
-  musicBox.classList.remove('needs-tap');
+  musicBox.classList.remove('needs-tap', 'playing');
   musicBox.classList.add('failed');
-  const v = musicBox.querySelector('.music-video');
-  if (v) v.outerHTML = `<a class="music-link" href="https://www.youtube.com/watch?v=${SONG.id}" target="_blank" rel="noopener" aria-label="Слушать на YouTube">${ICON.play}</a>`;
+  musicBox.querySelector('.music-video')?.remove();
   playBtn.remove(); muteBtn.remove();
-  musicSub.textContent = 'нажми ▶, чтобы послушать';
+  musicSub.textContent = 'песня не загрузилась 😢';
+}
+// запасные видео той же песни: если владелец запретил показывать видео на сайтах, пробуем следующее
+const SONG_IDS = [SONG.id, ...(Array.isArray(SONG.alts) ? SONG.alts : [])];
+let songIdx = 0;
+function nextSong() {
+  if (++songIdx >= SONG_IDS.length) return musicFallback();
+  if (wantPlay) { player.loadVideoById(SONG_IDS[songIdx]); checkStarted(2500); }
+  else player.cueVideoById(SONG_IDS[songIdx]);
 }
 // плеер грузится заранее, пока она читает первый экран, — тогда «Да» сразу включает песню
 function preloadMusic() {
@@ -722,7 +730,7 @@ function preloadMusic() {
           setPlaying(e.data === 1);
           if (e.data === 1 || e.data === 3) { clearTimeout(tapTimer); setNeedsTap(false); }
         },
-        onError: musicFallback,
+        onError: nextSong,
       },
     });
   };

@@ -482,7 +482,10 @@ function renderWhen(s, backBtn) {
       <h2>${s.title}</h2>
       <p class="sub">${s.sub}</p>
       <p class="label">День</p><div class="chips" id="days"></div>
-      <p class="label">Время</p>${CFG.timeFree ? '<label class="time-pick"><input type="time" id="timeIn" step="300" /><span>выбери время</span></label>' : '<div class="chips" id="times"></div>'}
+      <p class="label">Время</p>${CFG.timeFree ? `<div class="time-pick" id="timePick">
+        <div class="wheels"><div class="wheel" data-max="24"></div><b>:</b><div class="wheel" data-max="60"></div></div>
+        <div class="time-type"><span>или впиши:</span><input inputmode="numeric" maxlength="2" aria-label="Часы" /><b>:</b><input inputmode="numeric" maxlength="2" aria-label="Минуты" /></div>
+      </div>` : '<div class="chips" id="times"></div>'}
       <button class="btn btn-wide" id="next" disabled>Дальше ➜</button>
       ${backBtn}
     </div>`;
@@ -507,16 +510,55 @@ function renderWhen(s, backBtn) {
   };
   fill('#days', DAYS, 'day');
   if (CFG.timeFree) {
-    // время выбирает она сама — обычные часы телефона
-    const ti = $('#timeIn', content);
-    if (pick.time) ti.value = pick.time;
-    ti.closest('.time-pick').classList.toggle('set', !!pick.time);
-    ti.addEventListener('change', () => {
-      pick.time = ti.value;
-      ti.closest('.time-pick').classList.toggle('set', !!ti.value);
-      if (ti.value) { cheer('jump', ['kitty']); say(`${ti.value} — идеально ✨`, 1500); }
+    // время выбирает она сама: крутит барабаны или впечатывает цифры — одно подстраивается под другое
+    const ROW = 44;
+    const pad = (n) => String(n).padStart(2, '0');
+    const wheels = [...content.querySelectorAll('#timePick .wheel')];
+    const inputs = [...content.querySelectorAll('#timePick .time-type input')];
+    const val = (pick.time || '22:00').split(':').map(Number);
+    const commit = (quiet) => {
+      pick.time = `${pad(val[0])}:${pad(val[1])}`;
+      if (!quiet) { cheer('jump', ['kitty']); say(`${pick.time} — идеально ✨`, 1200); }
       $('#next').disabled = !(pick.day && pick.time);
+    };
+    wheels.forEach((w, k) => {
+      const max = +w.dataset.max;
+      w.innerHTML = Array.from({ length: max }, (_, n) => `<div class="cell">${pad(n)}</div>`).join('');
+      const mark = () => w.querySelectorAll('.cell').forEach((c, n) => c.classList.toggle('on', n === val[k]));
+      if (val[k] > 0) { w.dataset.silent = '1'; w.scrollTop = val[k] * ROW; }
+      inputs[k].value = pad(val[k]);
+      mark();
+      let t = 0;
+      w.addEventListener('scroll', () => {
+        const n = Math.max(0, Math.min(max - 1, Math.round(w.scrollTop / ROW)));
+        if (n !== val[k]) { val[k] = n; inputs[k].value = pad(n); mark(); }
+        clearTimeout(t);
+        t = setTimeout(() => { const quiet = w.dataset.silent === '1'; w.dataset.silent = ''; commit(quiet); }, 160);
+      });
+      w.addEventListener('click', (e) => {
+        const i = [...w.children].indexOf(e.target.closest('.cell'));
+        if (i >= 0) w.scrollTo({ top: i * ROW, behavior: 'smooth' });
+      });
+      const typed = () => {
+        const n = parseInt(inputs[k].value, 10);
+        if (Number.isNaN(n)) return;
+        val[k] = Math.max(0, Math.min(max - 1, n));
+        mark();
+        w.dataset.silent = '1';
+        w.scrollTo({ top: val[k] * ROW, behavior: 'smooth' });
+        commit();
+      };
+      inputs[k].addEventListener('input', () => {
+        inputs[k].value = inputs[k].value.replace(/\D/g, '').slice(0, 2);
+        if (inputs[k].value.length === 2) { typed(); if (k === 0) inputs[1].focus(); }
+      });
+      // при нажатии поле очищается — можно сразу печатать, прежнее значение видно серым
+      const clear = () => { inputs[k].placeholder = pad(val[k]); inputs[k].value = ''; };
+      inputs[k].addEventListener('focus', clear);
+      inputs[k].addEventListener('click', clear);
+      inputs[k].addEventListener('blur', () => { if (inputs[k].value) typed(); inputs[k].value = pad(val[k]); });
     });
+    commit(true);
   } else fill('#times', TIMES, 'time');
   $('#next').disabled = !(pick.day && pick.time);
   $('#next').addEventListener('click', () => { answers.when = { ...pick, t: `${pick.day}, ${pick.time}` }; next(); });

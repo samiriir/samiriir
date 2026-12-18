@@ -321,7 +321,7 @@ body[data-mode="night"] .maker summary { color: #ffc9dc; }
   animation: musicIn .6s cubic-bezier(.3, 1.5, .5, 1) both;
 }
 @keyframes musicIn { from { transform: translateY(140%); } to { transform: none; } }
-.music.pre { visibility: hidden; animation: none; transform: translateY(140%); }
+.music.pre { animation: none; transform: translateY(160%); pointer-events: none; }
 .music.needs-tap .music-video { width: 132px; box-shadow: 0 0 0 3px #fff; animation: tapPulse 1.2s ease-in-out infinite; }
 .music.needs-tap .music-info span { font-size: 16px; }
 @keyframes tapPulse { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgba(255,255,255,.35); } }

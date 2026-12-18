@@ -772,10 +772,29 @@ function musicFallback() {
 // запасные видео той же песни: если владелец запретил показывать видео на сайтах, пробуем следующее
 const SONG_IDS = [SONG.id, ...(Array.isArray(SONG.alts) ? SONG.alts : [])];
 let songIdx = 0;
+// Проверка до «Да»: плеер тихо (без звука) пробует видео по очереди и останавливается на том,
+// которое реально играет на сайте. Тогда «Да» включает уже рабочее видео — сразу и со звуком.
+let probing = false;
+let probeTimer = 0;
+function probeCurrent() {
+  probing = true;
+  clearTimeout(probeTimer);
+  probeTimer = setTimeout(() => endProbe(), 6000); // телефон не дал даже беззвучно — оставляем как есть
+  try { player.mute(); player.playVideo(); } catch {}
+}
+function endProbe() {
+  if (!probing) return;
+  probing = false;
+  clearTimeout(probeTimer);
+  try { player.pauseVideo(); player.seekTo(0, true); player.unMute(); } catch {}
+  if (wantPlay) { try { player.playVideo(); } catch {} checkStarted(1500); }
+}
 function nextSong() {
-  if (++songIdx >= SONG_IDS.length) return musicFallback();
-  if (wantPlay) { player.loadVideoById(SONG_IDS[songIdx]); checkStarted(2500); }
-  else player.cueVideoById(SONG_IDS[songIdx]);
+  if (++songIdx >= SONG_IDS.length) { probing = false; clearTimeout(probeTimer); return musicFallback(); }
+  const id = SONG_IDS[songIdx];
+  if (probing) { player.loadVideoById(id); clearTimeout(probeTimer); probeTimer = setTimeout(() => endProbe(), 6000); }
+  else if (wantPlay) { player.loadVideoById(id); checkStarted(2500); }
+  else player.cueVideoById(id);
 }
 // плеер грузится заранее, пока она читает первый экран, — тогда «Да» сразу включает песню
 function preloadMusic() {
@@ -789,8 +808,10 @@ function preloadMusic() {
           ytReady = true;
           e.target.setVolume(70);
           if (wantPlay) { e.target.playVideo(); checkStarted(2000); }
+          else probeCurrent();
         },
         onStateChange: (e) => {
+          if (probing) { if (e.data === 1) endProbe(); return; }
           setPlaying(e.data === 1);
           if (e.data === 1 || e.data === 3) { clearTimeout(tapTimer); setNeedsTap(false); }
         },
@@ -811,7 +832,12 @@ function startMusic() {
   document.body.classList.add('has-music');
   if (wantPlay && player?.getPlayerState?.() === 1) return;
   wantPlay = true;
-  if (ytReady) { try { player.playVideo(); } catch {} }
+  if (probing) {
+    // проверка ещё идёт — включаем текущее видео прямо сейчас, пока действует нажатие
+    probing = false;
+    clearTimeout(probeTimer);
+    try { player.unMute(); player.playVideo(); } catch {}
+  } else if (ytReady) { try { player.playVideo(); } catch {} }
   checkStarted(ytReady ? 1500 : 4000);
 }
 preloadMusic();

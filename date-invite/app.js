@@ -63,7 +63,18 @@ const STEPS = [
 ];
 // убрать варианты, скрытые настройкой сайта (например hide: ['Караоке', 'Боулинг'])
 if (Array.isArray(CFG.hide)) STEPS.forEach((st) => { if (st.options) st.options = st.options.filter((o) => !CFG.hide.includes(o.t)); });
-const DAYS = Array.isArray(CFG.days) && CFG.days.length ? CFG.days : ['Пятница', 'Суббота'];
+// даты от сегодняшнего дня до CFG.dateUntil (например '2026-12-31') — считаются в момент открытия
+function datesUntil(until) {
+  const end = new Date(`${until}T23:59:59`);
+  const fmt = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+  const out = [];
+  for (let d = new Date(), i = 0; d <= end && i < 62; d.setDate(d.getDate() + 1), i++) {
+    out.push(i === 0 ? `сегодня, ${d.getDate()} ${fmt.formatToParts(d).find((x) => x.type === 'month').value}` : fmt.format(d));
+  }
+  return out;
+}
+const UNTIL = typeof CFG.dateUntil === 'string' ? datesUntil(CFG.dateUntil) : [];
+const DAYS = UNTIL.length ? UNTIL : Array.isArray(CFG.days) && CFG.days.length ? CFG.days : ['Пятница', 'Суббота'];
 // каждый час с 22:00 до 16:00 (через ночь)
 const TIMES = Array.isArray(CFG.times) && CFG.times.length ? CFG.times : [22, 23, ...Array.from({ length: 17 }, (_, h) => h)].map((h) => `${String(h).padStart(2, '0')}:00`);
 // картинки с Pinterest (фан-арт Hello Kitty × Spider-Man), показываются прямо с pinimg.com
@@ -471,7 +482,7 @@ function renderWhen(s, backBtn) {
       <h2>${s.title}</h2>
       <p class="sub">${s.sub}</p>
       <p class="label">День</p><div class="chips" id="days"></div>
-      <p class="label">Время</p><div class="chips" id="times"></div>
+      <p class="label">Время</p>${CFG.timeFree ? '<label class="time-pick"><input type="time" id="timeIn" step="300" /><span>выбери время</span></label>' : '<div class="chips" id="times"></div>'}
       <button class="btn btn-wide" id="next" disabled>Дальше ➜</button>
       ${backBtn}
     </div>`;
@@ -495,7 +506,18 @@ function renderWhen(s, backBtn) {
     });
   };
   fill('#days', DAYS, 'day');
-  fill('#times', TIMES, 'time');
+  if (CFG.timeFree) {
+    // время выбирает она сама — обычные часы телефона
+    const ti = $('#timeIn', content);
+    if (pick.time) ti.value = pick.time;
+    ti.closest('.time-pick').classList.toggle('set', !!pick.time);
+    ti.addEventListener('change', () => {
+      pick.time = ti.value;
+      ti.closest('.time-pick').classList.toggle('set', !!ti.value);
+      if (ti.value) { cheer('jump', ['kitty']); say(`${ti.value} — идеально ✨`, 1500); }
+      $('#next').disabled = !(pick.day && pick.time);
+    });
+  } else fill('#times', TIMES, 'time');
   $('#next').disabled = !(pick.day && pick.time);
   $('#next').addEventListener('click', () => { answers.when = { ...pick, t: `${pick.day}, ${pick.time}` }; next(); });
   $('#back').addEventListener('click', back);
